@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "africa-test",
+	"version": "1.0.0",
+	"name": "Africa tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dk.ulfen.africa.test.AfricaGameTests"
+		],
+		"fabric-client-gametest": [
+			"dk.ulfen.africa.test.AfricaClientGameTest"
+		]
+	},
+	"depends": {
+		"africa": "*"
+	}
+}

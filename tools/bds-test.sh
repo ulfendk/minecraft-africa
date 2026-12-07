@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Smoke test: load the packs into a Bedrock Dedicated Server (Docker), summon one
+# of every entity, run the add-on's self test (gear, bolts, powers, items) and
+# fail if it doesn't pass or the content log reports errors.
+# Usage: tools/bds-test.sh   (run `npm run build` first)
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+NAME=africa-bds-test
+DATA="$PWD/build/bds"
+LEVEL=africa_test
+IMAGE=${BDS_IMAGE:-itzg/minecraft-bedrock-server:latest}
+TIMEOUT=${BDS_TIMEOUT:-600}
+
+uuid() { node -e "console.log(require('./build/$1/manifest.json').header.uuid)"; }
+version() { node -e "console.log(JSON.stringify(require('./build/$1/manifest.json').header.version))"; }
+
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+rm -rf "$DATA"
+mkdir -p "$DATA/behavior_packs" "$DATA/resource_packs" "$DATA/worlds/$LEVEL"
+cp -R build/behavior_pack "$DATA/behavior_packs/africa_bp"
+cp -R build/resource_pack "$DATA/resource_packs/africa_rp"
+echo "[{\"pack_id\":\"$(uuid behavior_pack)\",\"version\":$(version behavior_pack)}]" > "$DATA/worlds/$LEVEL/world_behavior_packs.json"
+echo "[{\"pack_id\":\"$(uuid resource_pack)\",\"version\":$(version resource_pack)}]" > "$DATA/worlds/$LEVEL/world_resource_packs.json"
+
+docker run -d --name "$NAME" --cap-add SYS_PTRACE \
+  -e EULA=TRUE \
+  -e LEVEL_NAME="$LEVEL" \
+  -e LEVEL_TYPE=FLAT \
+  -e GAMEMODE=creative \
+  -e CONTENT_LOG_FILE_ENABLED=true \
+  -e CONTENT_LOG_CONSOLE_OUTPUT_ENABLED=true \
+  -e CONTENT_LOG_LEVEL=info \
+  -v "$DATA:/data" \
+  "$IMAGE" >/dev/null
+
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+
+echo "Waiting for server (timeout ${TIMEOUT}s)..."
+start=$(date +%s)
+until docker logs "$NAME" 2>&1 | grep "Server started" >/dev/null; do
+  if ! docker ps -q -f name="$NAME" | grep -q .; then
+    docker logs "$NAME" 2>&1 | tail -50
+    echo "Server container exited early"; exit 1
+  fi
+  if (( $(date +%s) - start > TIMEOUT )); then
+    docker logs "$NAME" 2>&1 | tail -50
+    echo "Timed out waiting for server"; exit 1
+  fi
+  sleep 5
+done
+
+send() { docker exec -u 0 "$NAME" send-command "$@"; }
+send tickingarea add circle 0 0 0 4 africa_test true
+send gamerule dodaylightcycle false
+send gamerule domobspawning false
+send difficulty easy
+send time set noon
+sleep 5
+x=0
+# One of every entity in the built pack (CI runs this job without node_modules).
+for id in $(ls build/behavior_pack/entities | sed 's/\.json$//'); do
+  send summon "africa:$id" "$x" -60 6
+  x=$((x + 3))
+done
+sleep 5
+send scriptevent africa:selftest
+sleep 3
+send scriptevent africa:ramtest
+sleep 18
+send tickingarea add circle 80 -64 -40 4 africa_structures true
+send tickingarea add circle 40 -64 -90 3 africa_tree true
+sleep 2
+send scriptevent africa:structuretest
+for _ in $(seq 1 40); do
+  docker logs "$NAME" 2>&1 | grep -E "structures (PASS|FAIL)" >/dev/null && break
+  sleep 1
+done
+sleep 3
+LOG=$(docker logs "$NAME" 2>&1)
+echo "$LOG" | grep -iE "africa|error|warn|\[Scripting\]" | grep -vE "send-command|^\s*$" | tail -100 || true
+
+if ! echo "$LOG" | grep -q "\[Africa\] loaded"; then
+  echo "FAIL: add-on script did not report loading"; exit 1
+fi
+passes=$(echo "$LOG" | grep -c "selftest PASS" || true)
+if echo "$LOG" | grep -q "selftest FAIL" || [ "$passes" -lt 1 ]; then
+  echo "FAIL: the self test did not pass"; exit 1
+fi
+if ! echo "$LOG" | grep -q "ramtest PASS"; then
+  echo "FAIL: a ship rammed into land did not come through"; exit 1
+fi
+if ! echo "$LOG" | grep -q "structures PASS"; then
+  echo "FAIL: the structure test did not pass"; exit 1
+fi
+if echo "$LOG" | grep -E "ERROR|\[error\]|Error\]" | grep -viE "Failed to connect|network|telemetry" | grep -q .; then
+  echo "FAIL: content log has errors"; exit 1
+fi
+echo "PASS: Bedrock Dedicated Server loaded the packs without errors"

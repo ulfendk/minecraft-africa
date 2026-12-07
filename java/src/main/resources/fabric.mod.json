@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "africa",
+	"version": "${version}",
+	"name": "Africa",
+	"description": "Maasai villages of thatched huts inside thorn bomas, Ankole cattle to herd and milk, warriors to hire with beads, elephants, buffalo, rhinos, hippos, giraffes, zebras and wildebeest - and the lions, leopards, cheetahs, hyenas, crocodiles and poachers that hunt them. Spears, simis, Maasai shields, lion-mane headdresses, dugout canoes, dhows and the ox cart.",
+	"authors": [
+		"ulfendk"
+	],
+	"contact": {
+		"homepage": "https://ulfendk.github.io/minecraft-africa/",
+		"sources": "https://github.com/ulfendk/minecraft-africa",
+		"issues": "https://github.com/ulfendk/minecraft-africa/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/africa/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dk.ulfen.africa.Africa"
+		],
+		"client": [
+			"dk.ulfen.africa.client.AfricaClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"geckolib": ">=5.5"
+	}
+}
