@@ -32,6 +32,13 @@ const scale = 3;
 const cell = Math.ceil(2.4 * 16 * scale * 1.15);
 const side = (id) => render(models[id].geo.geometry, models[id].texture, { size: cell, scale: scale * (creatures.find((m) => m.id === id)?.scale ?? 1), floor: true, yaw: 35 });
 await writeFile(join(OUT, 'sheet.png'), sheet(creatures.map((m) => m.id).map(side), { cols: 5, cell }));
+// The animals at rest: lying asleep, sitting, grazing (rest.png, one row each).
+const resting = creatures.filter((m) => m.anims?.sleep || m.anims?.eat);
+const pose = (m, n) => {
+  const a = models[m.id].animations.animations[`animation.${NS}.${m.id}.${n}`];
+  return render(models[m.id].geo.geometry, models[m.id].texture, { yaw: 60, pitch: 5, anim: a ?? null, time: 0.5 });
+};
+await writeFile(join(OUT, 'rest.png'), sheet(resting.flatMap((m) => [pose(m, 'idle'), pose(m, 'sleep'), pose(m, 'sit'), pose(m, 'eat')]), { cols: 4 }));
 const hats = buildHats();
 await writeFile(join(OUT, 'hats.png'), sheet(Object.values(hats).map((h) => render(h.geo.geometry, h.texture, { yaw: 35, pitch: 20 })), { cols: 4 }));
 console.log(`Wrote previews to ${OUT}/`);

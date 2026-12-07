@@ -153,6 +153,49 @@ function mount(m) {
   };
 }
 
+/**
+ * Resting and grazing, after Safari Animals. An animal with a sleep animation naps in its
+ * resting hours (by night, or by day for the night hunters); `query.is_sleeping` shows it
+ * lying down. One with an eat animation crops grass (`query.is_grazing`).
+ */
+function rest(m) {
+  const c = {};
+  const sleeps = m.anims.sleep ? m.sleeps ?? 'night' : 'never';
+  if (sleeps !== 'never') {
+    c['minecraft:behavior.nap'] = {
+      priority: 6,
+      cooldown_min: 4,
+      cooldown_max: 12,
+      mob_detect_dist: 10,
+      mob_detect_height: 4,
+      can_nap_filters: {
+        all_of: [
+          { test: 'is_daytime', subject: 'self', value: sleeps === 'day' },
+          { test: 'in_water', subject: 'self', operator: '==', value: false },
+          { test: 'on_ground', subject: 'self', operator: '==', value: true },
+          { test: 'is_riding', subject: 'self', operator: '==', value: false },
+          { test: 'has_target', subject: 'self', operator: '==', value: false },
+        ],
+      },
+      // Its own kind, the herd and a sneaking player don't wake it.
+      wake_mob_exceptions: { any_of: [fam(m.id), fam('africa_herd'), { test: 'is_sneaking', subject: 'other', operator: '==', value: true }] },
+    };
+  }
+  if (m.anims.eat) {
+    c['minecraft:behavior.eat_block'] = {
+      priority: 7,
+      success_chance: 'query.is_baby ? 0.02 : 0.001',
+      time_until_eat: 1.8,
+      eat_and_replace_block_pairs: [
+        { eat_block: 'minecraft:short_grass', replace_block: 'minecraft:air' },
+        { eat_block: 'minecraft:grass_block', replace_block: 'minecraft:dirt' },
+      ],
+      on_eat: { event: group('on_eat'), target: 'self' },
+    };
+  }
+  return c;
+}
+
 /** Milk it like a cow: use it with an empty bucket. */
 function milking() {
   return {
@@ -192,6 +235,7 @@ export function buildEntity(m) {
   // Those called up by a place's markers (and poachers off a dhow) stay.
   groups[group('stay')] = { 'minecraft:persistent': {} };
   events[group('stay')] = { add: { component_groups: [group('stay')] } };
+  if (m.anims.eat) events[group('on_eat')] = {};
   if (spawned.length) events['minecraft:entity_spawned'] = { add: { component_groups: spawned } };
 
   const components = {
@@ -221,6 +265,7 @@ export function buildEntity(m) {
     ...(t.fireproof ? { 'minecraft:fire_immune': {} } : {}),
     ...(m.mount ? mount(m) : {}),
     ...(m.milk ? milking() : {}),
+    ...rest(m),
     ...(m.flees ? {
       'minecraft:behavior.avoid_mob_type': {
         priority: 4,

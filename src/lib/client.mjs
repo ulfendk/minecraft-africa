@@ -10,6 +10,9 @@ const anim = (m, name) => `animation.${NS}.${m.id}.${name}`;
 function moveController(names, runSpeed) {
   const has = (n) => names.includes(n);
   const candidates = [
+    { name: 'sleeping', anim: 'sleep', cond: 'query.is_sleeping' },
+    { name: 'sitting', anim: 'sit', cond: 'query.is_sitting' },
+    { name: 'eating', anim: 'eat', cond: 'query.is_grazing' },
     { name: 'running', anim: 'run', cond: `query.ground_speed > ${runSpeed}` },
     { name: 'walking', anim: 'walk', cond: 'query.ground_speed > 0.4' },
   ].filter((s) => has(s.anim));
@@ -58,7 +61,7 @@ export function buildClientEntity(m) {
         textures: { default: `textures/entity/${NS}/${m.id}` },
         geometry: { default: `geometry.${NS}.${m.id}` },
         animations,
-        scripts: { animate: ['move_controller', ...(m.anims.attack ? ['attack_controller'] : []), 'look_at_target'], ...(m.scale && m.scale !== 1 ? { scale: String(m.scale) } : {}) },
+        scripts: { animate: ['move_controller', ...(m.anims.attack ? ['attack_controller'] : []), m.anims.sleep ? { look_at_target: '!query.is_sleeping' } : 'look_at_target'], ...(m.scale && m.scale !== 1 ? { scale: String(m.scale) } : {}) },
         render_controllers: [`controller.render.${NS}.being`],
         spawn_egg: { base_color: m.egg[0], overlay_color: m.egg[1] },
         enable_attachables: false,

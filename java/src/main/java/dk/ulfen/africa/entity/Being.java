@@ -14,4 +14,12 @@ public interface Being extends GeoEntity {
 	}
 
 	BeingLogic logic();
+
+	/** Lying down asleep (synced to the client for the sleep animation). Only animals with one sleep. */
+	default boolean isResting() {
+		return false;
+	}
+
+	default void setResting(boolean resting) {
+	}
 }

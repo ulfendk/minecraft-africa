@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] - 2026-12-07
+- **Animals rest and graze**, after Safari Animals:
+  - They lie down to sleep in their resting hours, with legs folded and head turned aside. Most sleep by night. Lions, lionesses, leopards, hyenas and hippos hunt or graze by night and sleep by day. Crocodiles never sleep. A sleeping animal wakes when it is hurt, or when a stranger comes near, unless the stranger sneaks.
+  - Cattle, goats, buffalo, rhinos, hippos, zebras and wildebeest put their heads down and crop the grass.
+  - Tamed cattle and goats sit on their haunches when told to stay.
+
 ## [0.2.0] - 2026-12-07
 - **Better animals**, rebuilt on the body plans of Safari Animals:
   - **Elephant:** wrinkled skin, great swept-back ears, a swinging trunk and dusty legs.

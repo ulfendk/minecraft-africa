@@ -330,6 +330,10 @@ export function quadruped(model, o = {}) {
   const tailSway = (len, amp) => Object.fromEntries(tails.map((t, i) => [t, { rotation: cycle(len, n, (p) => [0, amp * sin(p, -i * 0.15), 0]) }]));
   const walkLen = o.walkLength ?? 1.0;
   const runLen = o.runLength ?? 0.5;
+  // How far the body sinks when lying down: about half the leg (the legs hang from root).
+  const legTop = model.bones.find((b) => b.name === L.fl)?.pivot?.[1] ?? 10;
+  const drop = o.sleepDrop ?? Math.round(legTop * 0.55);
+  const fold = o.legFold ?? 80;
   const out = {
     idle: loop(4, bones(
       tailSway(4, 12),
@@ -352,7 +356,29 @@ export function quadruped(model, o = {}) {
       [neck ?? head]: { rotation: { '0.0': [0, 0, 0], '0.15': [-20, 0, 0], '0.3': [25, 0, 0], '0.5': [0, 0, 0] } },
       [body]: { position: { '0.0': [0, 0, 0], '0.15': [0, 0, 1], '0.3': [0, 0, -2], '0.5': [0, 0, 0] } },
     })),
+    // Grazing: the head goes down to the grass and crops it.
+    eat: loop(2, bones({
+      [neck ?? head]: { rotation: cycle(2, n, (p) => [(neck ? o.grazeNeck ?? 55 : 40) + 5 * sin(p * 4), 0, 0]) },
+      ...(neck ? { [head]: { rotation: cycle(2, n, (p) => [10 + 4 * sin(p * 4), 0, 0]) } } : {}),
+    })),
+    // Lying down: the body sinks onto folded legs, the head turned aside, the tail curled.
+    sleep: hold(bones(
+      { [body]: { position: [0, -drop, 0] } },
+      { [L.fl]: { rotation: [-fold, 0, 0], position: [0, -drop, 0] }, [L.fr]: { rotation: [-fold, 0, 0], position: [0, -drop, 0] } },
+      { [L.bl]: { rotation: [fold, 0, 0], position: [0, -drop, 0] }, [L.br]: { rotation: [fold, 0, 0], position: [0, -drop, 0] } },
+      { [neck ?? head]: { rotation: [neck ? o.sleepNeck ?? 35 : 15, 25, 0] } },
+      Object.fromEntries(tails.slice(0, 1).map((t) => [t, { rotation: [20, 50, 0] }])),
+    )),
+    // Sitting on its haunches (a tamed animal told to stay).
+    sit: hold(bones(
+      { [body]: { rotation: [-25, 0, 0], position: [0, -drop / 2, 0] } },
+      { [L.bl]: { rotation: [-60, 0, 0], position: [0, -drop / 2, 2] }, [L.br]: { rotation: [-60, 0, 0], position: [0, -drop / 2, 2] } },
+      { [L.fl]: { rotation: [25, 0, 0] }, [L.fr]: { rotation: [25, 0, 0] } },
+      { [neck ?? head]: { rotation: [20, 0, 0] } },
+    )),
   };
+  if (o.rest === false) { delete out.sleep; delete out.sit; }
+  if (!o.grazes) delete out.eat;
   for (const a of Object.values(out)) for (const b of Object.keys(a.bones)) if (!names.has(b)) delete a.bones[b];
   return out;
 }

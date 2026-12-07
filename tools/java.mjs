@@ -191,6 +191,8 @@ function speciesRecord(m) {
     animations: Object.keys(m.anims),
     glow: hasGlow(m.materials),
     scale: m.scale ?? 1,
+    sleeps: m.anims.sleep ? m.sleeps ?? 'night' : 'never',
+    grazes: !!m.anims.eat,
   };
 }
 

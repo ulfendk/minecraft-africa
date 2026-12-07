@@ -163,7 +163,7 @@ export const buffalo = {
     tuft: { base: '#141210', layers: [fur(0.15)] },
     toe: '#141210',
   },
-  anims: quadruped(buffaloModel, { swing: 22, walkLength: 1.3, runLength: 0.6 }),
+  anims: quadruped(buffaloModel, { grazes: true, swing: 22, walkLength: 1.3, runLength: 0.6 }),
 };
 
 // ---------------------------------------------------------------- White rhino
@@ -224,7 +224,7 @@ export const rhino = {
     horn: { base: '#9a8f7d', layers: [region('#bfb5a2', ({ p }) => p[1] > 24)] },
     toe: { base: '#7d7670', layers: [region('#cfc6b6', ({ face: f, i }) => f === 'front' && i % 2 === 0)] },
   },
-  anims: quadruped(rhinoModel, { swing: 22, walkLength: 1.2, runLength: 0.55 }),
+  anims: quadruped(rhinoModel, { grazes: true, swing: 22, walkLength: 1.2, runLength: 0.55 }),
 };
 
 // ---------------------------------------------------------------- Hippopotamus
@@ -262,6 +262,7 @@ const hippoModel = {
 };
 export const hippo = {
   id: 'hippo',
+  sleeps: 'day', // grazes by night
   name: 'Hippopotamus',
   kind: 'neutral',
   size: [1.8, 1.5],
@@ -286,7 +287,7 @@ export const hippo = {
     toe: { base: '#7a6870', layers: [region('#d0b9b9', ({ face: f, i }) => f === 'front' && i % 2 === 0)] },
   },
   // It attacks with its great gape.
-  anims: quadruped(hippoModel, { swing: 22, walkLength: 1.2, runLength: 0.6, attack: gape({ open: 70 }) }),
+  anims: quadruped(hippoModel, { grazes: true, swing: 22, walkLength: 1.2, runLength: 0.6, attack: gape({ open: 70 }) }),
 };
 
 // ---------------------------------------------------------------- Giraffe
@@ -427,7 +428,7 @@ export const zebra = {
     tuft: { base: '#161616', layers: [fur(0.1)] },
     hoof: '#2b2622',
   },
-  anims: quadruped(zebraModel, { neck: 'neck', swing: 30, runLength: 0.45 }),
+  anims: quadruped(zebraModel, { neck: 'neck', grazes: true, swing: 30, runLength: 0.45 }),
 };
 
 // ---------------------------------------------------------------- Wildebeest
@@ -526,7 +527,7 @@ export const wildebeest = {
     leg: { base: '#6a7078', layers: [gradient('#3e3a36', { axis: 1, from: 9, to: 3 }), fur(0.06)] },
     hoof: '#1a1816',
   },
-  anims: quadruped(gnuModel, { neck: 'neck', swing: 28, walkLength: 1.0, runLength: 0.45 }),
+  anims: quadruped(gnuModel, { neck: 'neck', grazes: true, swing: 28, walkLength: 1.0, runLength: 0.45 }),
 };
 
 export const GAME = [elephant, buffalo, rhino, hippo, giraffe, zebra, wildebeest];

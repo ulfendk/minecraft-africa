@@ -1,6 +1,6 @@
 # Africa
 
-A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions and lionesses, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
+A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions and lionesses, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. The animals graze, and lie down to sleep in their resting hours: the night hunters by day. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
 
 **[Download and info](https://ulfendk.github.io/minecraft-africa/)** · [Dansk](https://ulfendk.github.io/minecraft-africa/da/)
 
@@ -85,14 +85,14 @@ npm ci
 npm run build      # writes build/behavior_pack, build/resource_pack and the Java resources
 npm run validate   # static checks, mostly for the resource pack
 npm test           # spec checks: recipes, loot, names, shields, boats, the water model, the herd, the structures
-npm run preview    # renders every being and boat to build/preview/*.png
+npm run preview    # renders every being and boat to build/preview/*.png (rest.png: asleep, sitting, grazing)
 npm run package    # dist/*.mcaddon and *.mcpack
 npm run site       # the website, in build/site/
 npm run test:server  # loads the packs in a Bedrock Dedicated Server and runs the self tests (needs Docker)
 
 cd java                       # Java edition (needs JDK 25; run `npm run build` first)
 ./gradlew build               # the Fabric mod jar in java/build/libs
-./gradlew runGameTest         # server-side game tests: beings, water model, boats, shields, hiring and herding, predators and thorns, the Elder, the kit, raids, the baobab, the places
+./gradlew runGameTest         # server-side game tests: beings, water model, boats, shields, hiring and herding, predators and thorns, the Elder, the kit, raids, the baobab, resting, the places
 ./gradlew runClientGameTest   # starts a client and screenshots everyone, the boats and a village
 ./gradlew runClient           # play it
 ```

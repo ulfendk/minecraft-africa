@@ -30,6 +30,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -127,6 +128,8 @@ public final class BeingLogic {
 		} else if (s.attack() > 0) {
 			goals.addGoal(3, new MeleeAttackGoal(this.mob, 1.25, true));
 		}
+		if (!"never".equals(s.sleeps())) goals.addGoal(6, new SleepGoal(this.mob, this.being));
+		if (s.grazes()) goals.addGoal(7, new EatBlockGoal(this.mob));
 		goals.addGoal(8, new WaterAvoidingRandomStrollGoal(this.mob, 0.8));
 		goals.addGoal(9, new LookAtPlayerGoal(this.mob, Player.class, 8.0F));
 		goals.addGoal(10, new RandomLookAroundGoal(this.mob));
@@ -291,13 +294,37 @@ public final class BeingLogic {
 		return "animation." + Africa.MOD_ID + "." + s().id() + "." + name;
 	}
 
+	/** Ticks left of the grazing animation (client side, set by entity event 10 from EatBlockGoal). */
+	private int eatTicks;
+
+	/** Entity event 10: it has begun to crop grass. Returns true if it was handled. */
+	public boolean handleEntityEvent(byte id) {
+		if (id != 10 || !s().grazes()) return false;
+		this.eatTicks = 40;
+		return true;
+	}
+
+	/** Every tick, both sides: count down grazing; a sleeper stays put. */
+	public void restTick() {
+		if (this.eatTicks > 0) this.eatTicks--;
+		if (this.being.isResting()) this.mob.getNavigation().stop();
+	}
+
+	private String pickMove(Species s, double speed) {
+		if (this.being.isResting() && s.hasAnimation("sleep")) return "sleep";
+		if (this.mob instanceof TamableAnimal t && t.isInSittingPose() && s.hasAnimation("sit")) return "sit";
+		if (this.eatTicks > 0 && s.hasAnimation("eat")) return "eat";
+		if (speed > 4 && s.hasAnimation("run")) return "run";
+		if (speed > 0.4 && s.hasAnimation("walk")) return "walk";
+		return "idle";
+	}
+
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		Species s = s();
 		controllers.add(new AnimationController<>("move", 4, state -> {
 			Vec3 v = state.getDataOrDefault(DataTickets.VELOCITY, Vec3.ZERO);
 			double speed = Math.sqrt(v.x * v.x + v.z * v.z) * 20;
-			String anim = speed > 4 && s.hasAnimation("run") ? "run" : speed > 0.4 && s.hasAnimation("walk") ? "walk" : "idle";
-			return state.setAndContinue(RawAnimation.begin().thenLoop(animation(anim)));
+			return state.setAndContinue(RawAnimation.begin().thenLoop(animation(pickMove(s, speed))));
 		}));
 		AnimationController<?> action = new AnimationController<>("action", 2, state -> PlayState.STOP);
 		for (String extra : List.of("attack", "cast", "squawk", "block")) {

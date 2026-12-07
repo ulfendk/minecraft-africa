@@ -47,7 +47,11 @@ public record Species(
 	List<String> egg,
 	List<String> animations,
 	boolean glow,
-	float scale
+	float scale,
+	/** When it lies down to sleep: "night", "day" or "never". */
+	String sleeps,
+	/** Does it crop grass (with its eat animation)? */
+	boolean grazes
 ) {
 	public boolean hostile() {
 		return kind.equals("hostile");

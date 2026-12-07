@@ -239,6 +239,27 @@ public class AfricaGameTests {
 		helper.succeed();
 	}
 
+	/**
+	 * Animals lie down to sleep in their resting hours (the hippo by day, the zebra by night;
+	 * whichever it is now) and wake when hurt. Grazers graze; the crocodile never sleeps.
+	 */
+	@GameTest(maxTicks = 400)
+	public void animalsSleepAndWake(GameTestHelper helper) {
+		boolean day = helper.getLevel().isBrightOutside();
+		for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+		Ally sleeper = spawn(helper, day ? "hippo" : "zebra", 4, 4);
+		sleeper.setNoAi(false);
+		Species s = sleeper.species();
+		if (!s.sleeps().equals(day ? "day" : "night")) helper.fail(s.id() + " sleeps " + s.sleeps());
+		if (!s.grazes() || !s.hasAnimation("eat") || !s.hasAnimation("sleep")) helper.fail(s.id() + " cannot graze or lie down");
+		if (!SpeciesRegistry.get("crocodile").sleeps().equals("never")) helper.fail("The crocodile sleeps");
+		helper.succeedWhen(() -> {
+			helper.assertTrue(sleeper.isResting(), s.id() + " has not lain down");
+			sleeper.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0F);
+			helper.assertFalse(sleeper.isResting(), s.id() + " sleeps on when hurt");
+		});
+	}
+
 	/** The Elder rallies his warriors and trades for beads, then makes you wait. */
 	@GameTest(maxTicks = 40)
 	public void elderRalliesAndTrades(GameTestHelper helper) {

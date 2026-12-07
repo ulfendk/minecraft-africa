@@ -44,6 +44,7 @@ const lionModel = felid({
 });
 export const lion = {
   id: 'lion',
+  sleeps: 'day', // hunts by night, lies up by day
   name: 'Lion',
   kind: 'hostile',
   size: [1.2, 1.4],
@@ -76,6 +77,7 @@ const lionessModel = felid({
 });
 export const lioness = {
   id: 'lioness',
+  sleeps: 'day', // hunts by night, lies up by day
   name: 'Lioness',
   kind: 'hostile',
   size: [1.1, 1.2],
@@ -104,6 +106,7 @@ export const lioness = {
 const leopardModel = felid({ bodyW: 6, bodyH: 7, bodyL: 16, legH: 9, legW: 2, headW: 6, headH: 5, headD: 5, tailL: 14, jaw: true, jawOpen: 8, eyeColor: '#a7c45a' });
 export const leopard = {
   id: 'leopard',
+  sleeps: 'day', // hunts by night, lies up by day
   name: 'Leopard',
   kind: 'hostile',
   size: [0.9, 0.9],
@@ -195,6 +198,7 @@ const hyenaModel = felid({
 hyenaModel.bones.find((b) => b.name === 'body').cubes.push({ origin: [-1, 17, -7], size: [2, 1, 6], mat: 'mane' });
 export const hyena = {
   id: 'hyena',
+  sleeps: 'day', // hunts by night, lies up by day
   name: 'Spotted Hyena',
   kind: 'hostile',
   size: [0.9, 1.1],
@@ -299,7 +303,7 @@ export const crocodile = {
     snout: { base: '#4a5530', layers: [region('#c2b98a', face('bottom')), mottle(0.1), fur(0.05)] },
     jaw: { base: '#c2b98a', layers: [region('#d98a8a', face('top')), region('#4a5530', face('left', 'right', 'front'))] },
   },
-  anims: quadruped(crocModel, { tail: ['tail', 'tail2', 'tail3'], ears: [], swing: 30, walkLength: 1.2, runLength: 0.6, attack: bite() }),
+  anims: quadruped(crocModel, { rest: false, tail: ['tail', 'tail2', 'tail3'], ears: [], swing: 30, walkLength: 1.2, runLength: 0.6, attack: bite() }),
 };
 
 export const PREDATORS = [lion, lioness, leopard, cheetah, hyena, crocodile];

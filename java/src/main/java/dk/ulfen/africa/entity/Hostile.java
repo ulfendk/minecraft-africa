@@ -10,6 +10,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -23,6 +26,7 @@ public class Hostile extends Monster implements Being {
 	private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 	private @Nullable Species species;
 	private @Nullable BeingLogic logic;
+	private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(Hostile.class, EntityDataSerializers.BOOLEAN);
 
 	public Hostile(EntityType<? extends Hostile> type, Level level) {
 		super(type, level);
@@ -59,6 +63,7 @@ public class Hostile extends Monster implements Being {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		setResting(false);
 		if (logic().tryBlock(level, source)) return false;
 		boolean hurt = super.hurtServer(level, source, damage);
 		if (hurt) logic().onHurt(level);
@@ -78,8 +83,30 @@ public class Hostile extends Monster implements Being {
 	}
 
 	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(RESTING, false);
+	}
+
+	@Override
+	public boolean isResting() {
+		return this.entityData.get(RESTING);
+	}
+
+	@Override
+	public void setResting(boolean resting) {
+		this.entityData.set(RESTING, resting);
+	}
+
+	@Override
+	public void handleEntityEvent(byte id) {
+		if (!logic().handleEntityEvent(id)) super.handleEntityEvent(id);
+	}
+
+	@Override
 	public void aiStep() {
 		super.aiStep();
+		logic().restTick();
 		if (this.level() instanceof ServerLevel level) logic().tick(level);
 	}
 
@@ -95,7 +122,7 @@ public class Hostile extends Monster implements Being {
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return BeingLogic.sound(species().sounds().ambient());
+		return isResting() ? null : BeingLogic.sound(species().sounds().ambient());
 	}
 
 	@Override

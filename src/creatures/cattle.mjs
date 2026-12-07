@@ -88,7 +88,7 @@ export const ankole = {
     // Pale horns, darkening to the tips.
     horn: { base: '#ece4d0', layers: [gradient('#b8a888', { axis: 1, from: 30, to: 35 }), region('#3a2a1a', ({ p }) => p[1] > 37), fur(0.03)] },
   },
-  anims: quadruped(cowModel, { neck: 'neck', swing: 22, walkLength: 1.4, runLength: 0.8 }),
+  anims: quadruped(cowModel, { neck: 'neck', grazes: true, swing: 22, walkLength: 1.4, runLength: 0.8 }),
 };
 
 // ---------------------------------------------------------------- Goat
@@ -128,7 +128,7 @@ export const goat = {
     horn: '#8a7a68',
     hoof: '#3a3028',
   },
-  anims: quadruped(goatModel, { neck: 'neck', swing: 28, walkLength: 0.9, runLength: 0.5 }),
+  anims: quadruped(goatModel, { neck: 'neck', grazes: true, swing: 28, walkLength: 0.9, runLength: 0.5 }),
 };
 
 // ---------------------------------------------------------------- African grey parrot
