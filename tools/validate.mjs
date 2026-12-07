@@ -308,9 +308,13 @@ for (const [id, { json: j }] of bpEntities) {
   if (fam.includes('inanimate') || fam.includes('projectile')) continue;
   const g = geometries.get(`geometry.${id.replace(':', '.')}`)?.g;
   if (!g) { err(`${id}: no geometry geometry.${id.replace(':', '.')}`); continue; }
-  const top = Math.max(...g.bones.flatMap((b) => (b.cubes ?? []).map((c) => c.origin[1] + c.size[1])));
-  if (top < box.height * 16 * 0.8) err(`${id}: model is only ${top} px tall for a ${box.height} block hitbox`);
-  if (top > box.height * 16 * 1.25) err(`${id}: model is ${top} px tall, far above its ${box.height} block hitbox`);
+  // The client entity may draw the model scaled (scripts.scale).
+  const client = JSON.parse(await readFile(join(RP, 'entity', `${id.split(':')[1]}.entity.json`), 'utf8').catch(() => '{}'));
+  const k = Number(client['minecraft:client_entity']?.description?.scripts?.scale ?? 1);
+  const top = k * Math.max(...g.bones.flatMap((b) => (b.cubes ?? []).map((c) => c.origin[1] + c.size[1])));
+  if (top < box.height * 16 * 0.8) err(`${id}: model is only ${Math.round(top)} px tall for a ${box.height} block hitbox`);
+  // (Measured unrotated: necks and heads that lean forward stand lower in game.)
+  if (top > box.height * 16 * 1.6) err(`${id}: model is ${Math.round(top)} px tall, far above its ${box.height} block hitbox`);
 }
 
 // Spawn rules belong to existing entities.

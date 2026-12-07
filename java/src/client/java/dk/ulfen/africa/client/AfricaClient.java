@@ -10,7 +10,7 @@ import net.minecraft.world.entity.EntityType;
 public class AfricaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		AfricaRegistry.TYPES.forEach((id, type) -> geo(type, id, SpeciesRegistry.get(id).glow(), 1, 0.4F));
+		AfricaRegistry.TYPES.forEach((id, type) -> geo(type, id, SpeciesRegistry.get(id).glow(), SpeciesRegistry.get(id).scale(), 0.4F * SpeciesRegistry.get(id).scale()));
 		AfricaRegistry.SHIPS.forEach((id, type) -> geo(type, id, false, SpeciesRegistry.ship(id).scale(), SpeciesRegistry.ship(id).width() * 0.5F));
 		AfricaRegistry.FLAGS.forEach((id, type) -> geo(type, id, false, 1, 0.2F));
 		geo(AfricaRegistry.CHARIOT, SpeciesRegistry.rules().chariot().id(), false, 1, 0.8F);

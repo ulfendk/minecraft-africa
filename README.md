@@ -1,6 +1,6 @@
 # Africa
 
-A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
+A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions and lionesses, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
 
 **[Download and info](https://ulfendk.github.io/minecraft-africa/)** · [Dansk](https://ulfendk.github.io/minecraft-africa/da/)
 
@@ -32,6 +32,7 @@ A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the 
 | Being | Kind | What it does |
 | --- | --- | --- |
 | Lion | Hostile | A dark mane and a tufted tail. Hunts you, the villagers and the herds. Drops Lion Claws. |
+| Lioness | Hostile | Hunts in prides of two or three. |
 | Leopard | Hostile | Rosettes. Hunts alone at night and takes no fall damage. |
 | Cheetah | Neutral | The fastest. Hunts goats, zebras and wildebeest. |
 | Spotted Hyena | Hostile | Hunts in packs at night. |
@@ -115,7 +116,7 @@ On Java, the same rules live in `ShipEntity`, `BeingLogic` (including prey), `Al
 
 | Path | What it is |
 | --- | --- |
-| `src/creatures/` | The eighteen beings: people, herd, big game and predators |
+| `src/creatures/` | The nineteen beings: people, herd, big game and predators. The animals' bodies follow [Safari Animals](https://github.com/ulfendk/minecraft-safari-animals) (`src/lib/bodies.mjs`) |
 | `src/chariot.mjs` | The ox cart |
 | `src/vessels.mjs` | The dugout canoe and the dhow |
 | `src/shields.mjs`, `src/helmets.mjs` | Shield designs and blocking numbers; the headwear |

@@ -90,6 +90,7 @@ const BEDROCK_TO_JAVA_SOUNDS = {
   'beacon.ambient': 'block.beacon.ambient',
   'mob.allay.idle': 'entity.allay.ambient_without_item',
   'mob.polarbear.idle': 'entity.polar_bear.ambient',
+  'mob.polarbear.warning': 'entity.polar_bear.warning',
   'mob.polarbear.hurt': 'entity.polar_bear.hurt',
   'mob.polarbear.death': 'entity.polar_bear.death',
   'mob.polarbear.step': 'entity.polar_bear.step',
@@ -189,6 +190,7 @@ function speciesRecord(m) {
     egg: m.egg,
     animations: Object.keys(m.anims),
     glow: hasGlow(m.materials),
+    scale: m.scale ?? 1,
   };
 }
 

@@ -58,7 +58,7 @@ export function buildClientEntity(m) {
         textures: { default: `textures/entity/${NS}/${m.id}` },
         geometry: { default: `geometry.${NS}.${m.id}` },
         animations,
-        scripts: { animate: ['move_controller', ...(m.anims.attack ? ['attack_controller'] : []), 'look_at_target'] },
+        scripts: { animate: ['move_controller', ...(m.anims.attack ? ['attack_controller'] : []), 'look_at_target'], ...(m.scale && m.scale !== 1 ? { scale: String(m.scale) } : {}) },
         render_controllers: [`controller.render.${NS}.being`],
         spawn_egg: { base_color: m.egg[0], overlay_color: m.egg[1] },
         enable_attachables: false,

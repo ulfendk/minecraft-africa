@@ -41,8 +41,10 @@ const { creatures, models, version } = await build({ quiet: true });
 /** Screen pixels per model pixel so a being fits its picture: `max` for small folk, smaller for giants and serpents. */
 function fit(id, max, room) {
   const { min, max: hi } = models[id].geo.bounds;
+  // Beings drawn bigger in game (`scale`) are drawn bigger here too, at the same scale.
+  const k = creatures.find((m) => m.id === id)?.scale ?? 1;
   const extent = Math.max(hi[1] - Math.min(0, min[1]), (hi[2] - min[2]) * 0.6, (hi[0] - min[0]) * 0.8);
-  return Math.min(max, room / extent);
+  return Math.min(max * k, room / extent);
 }
 await mkdir(join(OUT, 'img', 'beings'), { recursive: true });
 await mkdir(join(OUT, 'img', 'items'), { recursive: true });

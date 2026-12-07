@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-07
+- **Better animals**, rebuilt on the body plans of Safari Animals:
+  - **Elephant:** wrinkled skin, great swept-back ears, a swinging trunk and dusty legs.
+  - **Rhino and buffalo:** skin folds on the rhino; the buffalo gets a helmet-like horn boss and hooked horns.
+  - **Hippo:** opens its huge jaws to attack.
+  - **Giraffe:** a jointed neck and a pacing walk.
+  - **Zebra:** properly striped, with an upright mane.
+  - **Wildebeest:** completely redone with high shoulders, a deep chest, a black mane and shaggy beard, a long face held low, cow-like horns, brindled forequarters and a horse's tail.
+  - **Cats and hyena:** proper bodies with jaws that bite, flicking ears and two-part tails.
+  - **Crocodile:** a snapping jaw full of teeth.
+  - **Cattle and goats:** the Ankole cow gets a neck, a dewlap and huge lyre horns; the goat gets a proper body, a beard and swept-back horns.
+- **Lionesses** hunt in prides; the lion has a scarred face.
+- Animals are drawn at their real size (bigger than their models), on both editions.
+
 ## [0.1.0] - 2026-12-07
 - **Maasai villages (manyattas):** six round huts of mud under cones of thatch inside a thorn boma two high, with the cattle kraal in the middle. The Elder, warriors, cattle and goats live there.
 - **Huts, waterholes, poachers' camps and baobabs** across the savanna.

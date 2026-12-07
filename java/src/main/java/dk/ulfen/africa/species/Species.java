@@ -46,7 +46,8 @@ public record Species(
 	List<Spawn> spawn,
 	List<String> egg,
 	List<String> animations,
-	boolean glow
+	boolean glow,
+	float scale
 ) {
 	public boolean hostile() {
 		return kind.equals("hostile");

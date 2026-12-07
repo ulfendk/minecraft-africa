@@ -30,7 +30,7 @@ for (const m of [...creatures, ...MACHINES]) {
 // The crew at the same scale, standing on the ground: 3 screen pixels per model pixel.
 const scale = 3;
 const cell = Math.ceil(2.4 * 16 * scale * 1.15);
-const side = (id) => render(models[id].geo.geometry, models[id].texture, { size: cell, scale, floor: true, yaw: 35 });
+const side = (id) => render(models[id].geo.geometry, models[id].texture, { size: cell, scale: scale * (creatures.find((m) => m.id === id)?.scale ?? 1), floor: true, yaw: 35 });
 await writeFile(join(OUT, 'sheet.png'), sheet(creatures.map((m) => m.id).map(side), { cols: 5, cell }));
 const hats = buildHats();
 await writeFile(join(OUT, 'hats.png'), sheet(Object.values(hats).map((h) => render(h.geo.geometry, h.texture, { yaw: 35, pitch: 20 })), { cols: 4 }));

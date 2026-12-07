@@ -306,6 +306,73 @@ export function quadAnims(model, o = {}) {
   return out;
 }
 
+/**
+ * Four-legged walkers, after minecraft-safari-animals: diagonal (or, with `pace`, same-side)
+ * leg pairs, a neck that nods, swaying tails, flicking ears, a body that bounces at a run,
+ * and a lunge with the head for an attack. Channels for bones the model lacks are dropped.
+ * opts: neck, tail[], ears[], swing, walkLength, runLength, pace, attack (an animation to
+ * use instead), idleExtra (bone channels merged into idle: a trunk swinging, say).
+ */
+export function quadruped(model, o = {}) {
+  const names = new Set(model.bones.map((b) => b.name));
+  const L = { fl: 'leg_fl', fr: 'leg_fr', bl: 'leg_bl', br: 'leg_br' };
+  const head = o.head ?? 'head';
+  const neck = o.neck;
+  const body = o.body ?? 'body';
+  const tails = o.tail ?? ['tail'];
+  const ears = o.ears ?? ['ear_l', 'ear_r'];
+  const swing = o.swing ?? 30;
+  const n = 8;
+  const legs = (len, amp, pace) => {
+    const off = { fl: 0, br: pace ? 0.5 : 0, fr: 0.5, bl: pace ? 0 : 0.5 };
+    return Object.fromEntries(Object.entries(L).map(([k, b]) => [b, { rotation: cycle(len, n, (p) => [amp * sin(p, off[k]), 0, 0]) }]));
+  };
+  const tailSway = (len, amp) => Object.fromEntries(tails.map((t, i) => [t, { rotation: cycle(len, n, (p) => [0, amp * sin(p, -i * 0.15), 0]) }]));
+  const walkLen = o.walkLength ?? 1.0;
+  const runLen = o.runLength ?? 0.5;
+  const out = {
+    idle: loop(4, bones(
+      tailSway(4, 12),
+      Object.fromEntries(ears.map((e, i) => [e, { rotation: cycle(4, n, (p) => [0, 0, (i % 2 ? -1 : 1) * 6 * Math.max(0, sin(p * 2, 0.1))]) }])),
+      { [head]: { rotation: cycle(4, n, (p) => [1.5 * sin(p), 3 * sin(p, 0.3), 0]) } },
+      o.idleExtra ?? {},
+    )),
+    walk: loop(walkLen, bones(
+      legs(walkLen, swing, o.pace),
+      { [neck ?? head]: { rotation: cycle(walkLen, n, (p) => [2 * sin(p * 2), 0, 0]) } },
+      tailSway(walkLen, 8),
+    )),
+    run: loop(runLen, bones(
+      legs(runLen, swing * 1.5, false),
+      { [body]: { rotation: cycle(runLen, n, (p) => [3 * sin(p * 2), 0, 0]), position: cycle(runLen, n, (p) => [0, 0.6 * Math.abs(sin(p)), 0]) } },
+      { [neck ?? head]: { rotation: cycle(runLen, n, (p) => [4 * sin(p * 2, 0.25), 0, 0]) } },
+      Object.fromEntries(tails.map((t) => [t, { rotation: cycle(runLen, n, (p) => [-25 + 5 * sin(p * 2), 0, 0]) }])),
+    )),
+    attack: o.attack ?? once(0.5, bones({
+      [neck ?? head]: { rotation: { '0.0': [0, 0, 0], '0.15': [-20, 0, 0], '0.3': [25, 0, 0], '0.5': [0, 0, 0] } },
+      [body]: { position: { '0.0': [0, 0, 0], '0.15': [0, 0, 1], '0.3': [0, 0, -2], '0.5': [0, 0, 0] } },
+    })),
+  };
+  for (const a of Object.values(out)) for (const b of Object.keys(a.bones)) if (!names.has(b)) delete a.bones[b];
+  return out;
+}
+
+/** An elephant's trunk swinging gently (bone channels, for quadruped's idleExtra). */
+export const trunkSway = (segments) => Object.fromEntries(segments.map((s, i) => [s, { rotation: cycle(4, 8, (p) => [4 * sin(p, i * 0.15), 0, 5 * sin(p, 0.3 + i * 0.15)]) }]));
+
+/** Head back and the jaw wide open (a roar, or the hippo's gape): an attack. */
+export const gape = ({ head = 'head', jaw = 'jaw', open = 60, length = 0.8 } = {}) => once(length, bones(
+  { [head]: { rotation: { '0.0': [0, 0, 0], [(length * 0.3).toFixed(2)]: [-25, 0, 0], [(length * 0.7).toFixed(2)]: [-25, 0, 0], [length.toFixed(1)]: [0, 0, 0] } } },
+  { [jaw]: { rotation: { '0.0': [0, 0, 0], [(length * 0.3).toFixed(2)]: [open, 0, 0], [(length * 0.7).toFixed(2)]: [open, 0, 0], [length.toFixed(1)]: [0, 0, 0] } } },
+));
+
+/** A bite: the head lunges and the jaw snaps (cats, hyenas, crocodiles). */
+export const bite = ({ head = 'head', jaw = 'jaw', body = 'body' } = {}) => once(0.5, bones(
+  { [head]: { rotation: { '0.0': [0, 0, 0], '0.15': [-15, 0, 0], '0.3': [15, 0, 0], '0.5': [0, 0, 0] } } },
+  { [jaw]: { rotation: { '0.0': [0, 0, 0], '0.15': [35, 0, 0], '0.3': [0, 0, 0], '0.5': [0, 0, 0] } } },
+  { [body]: { position: { '0.0': [0, 0, 0], '0.15': [0, 0, 1], '0.3': [0, 0, -2], '0.5': [0, 0, 0] } } },
+));
+
 /** The Slug Baron: a slow wave runs down the body segments, the head sways. */
 export function slugAnims(model, segments) {
   const n = 8;
