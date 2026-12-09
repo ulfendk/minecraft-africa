@@ -42,12 +42,13 @@ public final class Trickster {
 		return ((Being) b).species().thief();
 	}
 
-	/** The whole troop near `b` screams (they are loud). */
-	public static void uproar(ServerLevel level, Mob b) {
+	/** The whole troop near `b` screams (they are loud), all but `b` itself if it is `busy` stealing. */
+	public static void uproar(ServerLevel level, Mob b, boolean busy) {
 		List<Mob> troop = level.getEntitiesOfClass(Mob.class, b.getBoundingBox().inflate(16), m -> m.getType() == b.getType());
-		for (int k = 0; k < Math.min(5, troop.size()); k++) {
+		for (int k = 0; k < Math.min(6, troop.size()); k++) {
 			Mob m = troop.get(k);
 			level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.FOX_SCREECH, SoundSource.NEUTRAL, 2.5F, 1.2F + level.getRandom().nextFloat() * 0.4F);
+			if (!(busy && m == b) && m instanceof Being being) being.playAction("screech");
 		}
 	}
 
@@ -75,10 +76,11 @@ public final class Trickster {
 		if (held.isEmpty()) return ItemStack.EMPTY;
 		ItemStack taken = held.split(1);
 		pocket(b, taken);
+		((Being) b).playAction("snatch");
 		Vec3 away = b.position().subtract(player.position()).multiply(1, 0, 1);
 		away = away.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : away.normalize();
 		b.setDeltaMovement(away.x * 0.8, 0.4, away.z * 0.8);
-		uproar(level, b);
+		uproar(level, b, true);
 		if (player instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable(Africa.MOD_ID + ".baboon.stole", taken.getHoverName()));
 		return taken;
 	}
@@ -101,8 +103,9 @@ public final class Trickster {
 			ItemStack taken = c.removeItem(slot, t.stack());
 			c.setChanged();
 			pocket(b, taken);
+			((Being) b).playAction("rummage");
 			level.playSound(null, p, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-			uproar(level, b);
+			uproar(level, b, true);
 			for (ServerPlayer pl : level.players()) {
 				if (pl.distanceToSqr(b) < 24 * 24) pl.sendOverlayMessage(Component.translatable(Africa.MOD_ID + ".baboon.raided"));
 			}
@@ -134,7 +137,8 @@ public final class Trickster {
 		if (hasLoot(b)) {
 			// Done with it (or it has been reloaded and lost the clock): drop it.
 			if (logic.lootUntil == 0) logic.lootUntil = now + t.hold().get(0) * 20L;
-			if (now >= logic.lootUntil) dropLoot(level, b);
+			// Done with it: it screams and throws it down.
+			if (now >= logic.lootUntil && dropLoot(level, b)) ((Being) b).playAction("screech");
 			return;
 		}
 		List<ItemEntity> lying = level.getEntitiesOfClass(ItemEntity.class, b.getBoundingBox().inflate(1.0), e -> e.isAlive() && !e.getItem().isEmpty());
@@ -142,6 +146,7 @@ public final class Trickster {
 			ItemEntity e = lying.get(0);
 			pocket(b, e.getItem().copy());
 			e.discard();
+			((Being) b).playAction("snatch");
 			return;
 		}
 		if (now < logic.nextTrick) return;

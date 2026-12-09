@@ -29,10 +29,19 @@ const loot = (b) => safely(() => bag(b)?.getItem(0));
 const ready = (b, now) => (safely(() => b.getDynamicProperty(`${NS}:next`)) ?? 0) <= now;
 const rest = (b, now, seconds) => safely(() => b.setDynamicProperty(`${NS}:next`, now + seconds * 20));
 
-/** The whole troop near `at` screams (they are loud). */
-export function uproar(dim, at) {
+/** Plays one of its one-off animations (snatch, rummage, screech) if it has it. */
+export function act(b, name) {
+  if (BEINGS[b.typeId]?.anims.includes(name)) safely(() => b.playAnimation(`animation.${NS}.${BEINGS[b.typeId].id}.${name}`));
+}
+
+/** The whole troop near `at` screams (they are loud), all but `thief`, who is busy. */
+export function uproar(dim, at, thief) {
   const troop = safely(() => dim.getEntities({ location: at, maxDistance: 16, families: ['baboon'] })) ?? [];
-  troop.slice(0, 5).forEach((b, k) => system.runTimeout(() => safely(() => dim.playSound('mob.fox.screech', b.location, { volume: 2.5, pitch: 1.2 + Math.random() * 0.4 })), k * 4));
+  troop.slice(0, 6).forEach((b, k) => system.runTimeout(() => safely(() => {
+    if (!b.isValid) return;
+    dim.playSound('mob.fox.screech', b.location, { volume: 2.5, pitch: 1.2 + Math.random() * 0.4 });
+    if (b.id !== thief?.id) act(b, 'screech');
+  }), k * 4));
 }
 
 /** It has something: hold it a while, then drop it somewhere else. */
@@ -66,10 +75,11 @@ export function snatch(b, player, now = system.currentTick) {
     inv.setItem(slot, held);
   } else inv.setItem(slot, undefined);
   pocket(b, taken, now);
+  act(b, 'snatch');
   const away = { x: b.location.x - player.location.x, z: b.location.z - player.location.z };
   const len = Math.hypot(away.x, away.z) || 1;
   safely(() => b.applyImpulse({ x: (away.x / len) * 0.8, y: 0.4, z: (away.z / len) * 0.8 }));
-  uproar(b.dimension, b.location);
+  uproar(b.dimension, b.location, b);
   tell(player, `${NS}.baboon.stole`, { translate: taken.localizationKey });
   return taken;
 }
@@ -95,8 +105,9 @@ export function raidChest(b, now = system.currentTick) {
       c.setItem(slot, stack);
     } else c.setItem(slot, undefined);
     pocket(b, taken, now);
+    act(b, 'rummage');
     safely(() => b.dimension.playSound('random.chestopen', block.location));
-    uproar(b.dimension, b.location);
+    uproar(b.dimension, b.location, b);
     for (const p of b.dimension.getPlayers({ location: b.location, maxDistance: 24 })) tell(p, `${NS}.baboon.raided`);
     return taken;
   }
@@ -112,8 +123,10 @@ function tricks() {
       if (!b.isValid) continue;
       if (loot(b)) {
         const until = safely(() => b.getDynamicProperty(`${NS}:until`)) ?? 0;
-        // Done with it (or the clock was reset by a reload): drop it.
-        if (now >= until || until - now > t.hold[1] * 20) dropLoot(b);
+        // Done with it (it screams and throws it down), or the clock was reset by a reload.
+        if (now >= until || until - now > t.hold[1] * 20) {
+          if (dropLoot(b)) act(b, 'screech');
+        }
         continue;
       }
       // Something lying about?
@@ -122,6 +135,7 @@ function tricks() {
       if (stack) {
         safely(() => item.remove());
         pocket(b, stack, now);
+        act(b, 'snatch');
         continue;
       }
       if (!ready(b, now)) continue;

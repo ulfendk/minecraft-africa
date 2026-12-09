@@ -505,3 +505,56 @@ export function swarmAnims(flocks, length = 6) {
     )),
   };
 }
+
+// ---------------------------------------------------------------- the thief
+
+/** Keyframes {time: value} from [[t, value]...] (times in seconds). */
+const keys = (...frames) => Object.fromEntries(frames.map(([t, v]) => [t.toFixed(2), v]));
+
+/**
+ * The baboon's thieving, for a quadruped with a jaw and its legs on the root:
+ * `snatch` rears up and swipes with the right hand, barking; `rummage` digs head-first
+ * into a chest with both hands; `screech` sits back and screams, head up and jaw wide;
+ * `carry` (while it has loot) gallops off on three legs, the loot clutched to its chest,
+ * tail held high.
+ */
+export function thiefAnims({ head = 'head', jaw = 'jaw', body = 'body', tails = ['tail'] } = {}) {
+  const n = 8;
+  const z = [0, 0, 0];
+  const tailUp = (a) => Object.fromEntries(tails.slice(0, 1).map((t) => [t, { rotation: a }]));
+  return {
+    snatch: once(0.9, bones(
+      { [body]: { rotation: keys([0, z], [0.15, [-28, 0, 0]], [0.55, [-28, 0, 0]], [0.9, z]), position: keys([0, z], [0.15, [0, 2, 0]], [0.55, [0, 2, 0]], [0.9, z]) } },
+      { leg_fr: { rotation: keys([0, z], [0.2, [-120, -20, 0]], [0.35, [-70, 10, 0]], [0.55, [-20, 0, 0]], [0.9, z]), position: keys([0, z], [0.15, [0, 4, 0]], [0.55, [0, 4, 0]], [0.9, z]) } },
+      { leg_fl: { rotation: keys([0, z], [0.15, [-35, 0, 0]], [0.55, [-35, 0, 0]], [0.9, z]), position: keys([0, z], [0.15, [0, 4, 0]], [0.55, [0, 4, 0]], [0.9, z]) } },
+      { [head]: { rotation: keys([0, z], [0.2, [10, 0, 0]], [0.45, [-30, 25, 0]], [0.7, [-30, 25, 0]], [0.9, z]) } },
+      { [jaw]: { rotation: keys([0, z], [0.4, z], [0.5, [50, 0, 0]], [0.7, [50, 0, 0]], [0.8, z]) } },
+      tailUp(keys([0, z], [0.2, [-35, 0, 0]], [0.7, [-35, 0, 0]], [0.9, z])),
+    )),
+    rummage: once(1.6, bones(
+      { [body]: { rotation: keys([0, z], [0.2, [15, 0, 0]], [1.4, [15, 0, 0]], [1.6, z]) } },
+      { [head]: { rotation: keys([0, z], [0.2, [35, 0, 0]], [0.6, [40, -15, 0]], [1.0, [40, 15, 0]], [1.4, [35, 0, 0]], [1.6, z]) } },
+      { leg_fr: { rotation: cycle(1.6, n, (p) => (p < 0.1 || p > 0.9 ? z : [-50 + 30 * sin(p * 4), 0, 0])) } },
+      { leg_fl: { rotation: cycle(1.6, n, (p) => (p < 0.1 || p > 0.9 ? z : [-50 + 30 * sin(p * 4, 0.5), 0, 0])) } },
+      tailUp(cycle(1.6, n, (p) => [-20, 25 * sin(p * 3), 0])),
+    )),
+    screech: once(1.0, bones(
+      { [body]: { rotation: keys([0, z], [0.15, [-20, 0, 0]], [0.8, [-20, 0, 0]], [1.0, z]), position: keys([0, z], [0.15, [0, 1, 0]], [0.8, [0, 1, 0]], [1.0, z]) } },
+      { leg_fr: { rotation: keys([0, z], [0.15, [-25, 0, 0]], [0.8, [-25, 0, 0]], [1.0, z]), position: keys([0, z], [0.15, [0, 2, 0]], [0.8, [0, 2, 0]], [1.0, z]) } },
+      { leg_fl: { rotation: keys([0, z], [0.15, [-25, 0, 0]], [0.8, [-25, 0, 0]], [1.0, z]), position: keys([0, z], [0.15, [0, 2, 0]], [0.8, [0, 2, 0]], [1.0, z]) } },
+      { [head]: { rotation: keys([0, z], [0.2, [-40, 0, 0]], [0.4, [-35, 8, 0]], [0.6, [-40, -8, 0]], [0.8, [-35, 0, 0]], [1.0, z]) } },
+      { [jaw]: { rotation: keys([0, z], [0.2, [65, 0, 0]], [0.8, [65, 0, 0]], [1.0, z]) } },
+      tailUp(keys([0, z], [0.2, [-45, 0, 0]], [0.8, [-45, 0, 0]], [1.0, z])),
+    )),
+    carry: loop(0.5, bones(
+      { [body]: { rotation: cycle(0.5, n, (p) => [-6 + 4 * sin(p * 2), 0, 0]), position: cycle(0.5, n, (p) => [0, 1 + 0.8 * Math.abs(sin(p)), 0]) } },
+      // The loot hand clutched to the chest.
+      { leg_fr: { rotation: [-80, 0, -25], position: [0, 3, 1] } },
+      { leg_fl: { rotation: cycle(0.5, n, (p) => [40 * sin(p), 0, 0]), position: [0, 1, 0] } },
+      { leg_bl: { rotation: cycle(0.5, n, (p) => [45 * sin(p, 0.4), 0, 0]) } },
+      { leg_br: { rotation: cycle(0.5, n, (p) => [45 * sin(p, 0.5), 0, 0]) } },
+      { [head]: { rotation: cycle(0.5, n, (p) => [4 * sin(p * 2), 0, 0]) } },
+      tailUp([-40, 0, 0]),
+    )),
+  };
+}

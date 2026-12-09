@@ -201,7 +201,7 @@ for (const f of await files(join(RP, 'entity'), '.json')) {
   }
 
   const props = bpEntities.get(d.identifier)?.json['minecraft:entity'].description.properties ?? {};
-  for (const [, prop] of JSON.stringify([...controllers.values(), ...renderControllers.values(), d]).matchAll(/query\.property\('([^']+)'\)/g)) {
+  for (const [, prop] of JSON.stringify([...Object.values(d.animations ?? {}).filter((id) => controllers.has(id)).map((id) => controllers.get(id)), ...renderControllers.values(), d]).matchAll(/query\.property\('([^']+)'\)/g)) {
     if (!props[prop]?.client_sync) err(`${where}: client uses property ${prop}, which the entity does not declare with client_sync`);
   }
 

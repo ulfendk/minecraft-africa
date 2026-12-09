@@ -172,3 +172,19 @@ test('the tricksters, the chameleon and the swarm have sane numbers', async () =
   assert.ok(SWARM.life > 30 && SWARM.speed > 0 && SWARM.height >= 2 && SWARM.radius >= 1);
   assert.ok(SWARM_THING.model.bones.every((b) => (b.cubes ?? []).every((c) => c.size.every(Number.isInteger))), 'locust cubes are whole pixels');
 });
+
+test('the baboon acts out its thieving, and the client knows when it has loot', async () => {
+  const { buildEntity } = await import('../src/lib/behavior.mjs');
+  const { buildAnimationControllers } = await import('../src/lib/client.mjs');
+  const baboon = CREATURES.find((m) => m.id === 'baboon');
+  for (const a of ['snatch', 'rummage', 'screech', 'carry']) assert.ok(baboon.anims[a], `the baboon has a ${a} animation`);
+  for (const a of ['snatch', 'rummage', 'screech']) assert.ok(baboon.anims[a].animation_length > 0 && !baboon.anims[a].loop, `${a} plays once`);
+  const e = buildEntity(baboon)['minecraft:entity'];
+  assert.equal(e.description.properties['africa:laden'].client_sync, true);
+  assert.equal(e.events['africa:laden'].set_property['africa:laden'], true);
+  assert.equal(e.events['africa:unladen'].set_property['africa:laden'], false);
+  const move = buildAnimationControllers(baboon).animation_controllers['controller.animation.africa.baboon.move'];
+  assert.deepEqual(move.states.carrying.animations, ['carry']);
+  // No one else carries loot.
+  for (const m of CREATURES.filter((c) => !c.thief)) assert.ok(!m.anims.carry && !buildEntity(m)['minecraft:entity'].description.properties, `${m.id} has no loot`);
+});

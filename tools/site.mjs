@@ -17,7 +17,8 @@ import { WILD } from '../src/creatures/wild.mjs';
 import { buildHats } from './build.mjs';
 import { blocks, TEXTURES } from '../src/blocks.mjs';
 import { SHIELDS, shieldPicture } from '../src/shields.mjs';
-import { FILE_NAME as F } from '../src/lib/constants.mjs';
+import { FILE_NAME as F, NS } from '../src/lib/constants.mjs';
+import { SWARM } from '../src/swarm.mjs';
 
 const OUT = 'build/site';
 const RP = 'build/resource_pack';
@@ -67,7 +68,68 @@ await writeFile(join(OUT, 'img', 'blocks.png'), sheet(BUILDING.map((b) => upscal
 const lineupCell = 240;
 await writeFile(join(OUT, 'img', 'lineup.png'), sheet(creatures.map((m) => render(models[m.id].geo.geometry, models[m.id].texture, { yaw: 35, size: lineupCell, scale: fit(m.id, 4.2, 190), floor: true })), { cols: 5, cell: lineupCell, background: [168, 64, 42, 255] }));
 await writeFile(join(OUT, 'img', 'chariot.png'), render(models.ox_cart.geo.geometry, models.ox_cart.texture, { yaw: 140, pitch: 18, size: 400 }));
-await writeFile(join(OUT, 'img', 'locust_swarm.png'), render(models.locust_swarm.geo.geometry, models.locust_swarm.texture, { yaw: 30, pitch: 20, size: 400 }));
+await writeFile(join(OUT, 'img', 'locust_swarm.png'), swarmScene());
+
+/**
+ * The locust banner: a dusty, darkening sky over a field of wheat and grass, with the swarm
+ * (several frames of its buzz, side by side) rolling across it and the crops gone beneath.
+ */
+function swarmScene(W = 1200, H = 440) {
+  const out = new PNG({ width: W, height: H });
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const put = (x, y, c, a = 1) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const d = (y * W + x) * 4;
+    out.data.set([...mix([out.data[d], out.data[d + 1], out.data[d + 2]], c, a), 255], d);
+  };
+  const horizon = 330;
+  const top = hex('#4a2614'), low = hex('#e6b46a');
+  // The sky in pixel bands, the sun a pale disc through the dust.
+  for (let y = 0; y < horizon; y++) {
+    const band = Math.floor((y / horizon) * 14) / 13;
+    for (let x = 0; x < W; x++) put(x, y, mix(top, low, band));
+  }
+  for (let y = 0; y < horizon; y++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot(x - 1010, y - 110);
+    if (d < 44) put(x, y, hex('#f6dca0'), 0.8); else if (d < 70) put(x, y, hex('#f0c880'), 0.25);
+  }
+  // A far line of acacias on the horizon.
+  for (const [ax, w] of [[90, 70], [300, 50], [760, 60], [1120, 80]]) {
+    for (let x = ax - 6; x < ax - 2; x++) for (let y = horizon - 34; y < horizon; y++) put(x, y, hex('#3a2416'));
+    for (let x = ax - w / 2; x < ax + w / 2; x++) for (let y = horizon - 44; y < horizon - 32; y++) if (rnd() > 0.15) put(Math.round(x), y, hex('#3a2a18'));
+  }
+  // The ground: rows of wheat, eaten bare to the dirt under the swarm (x 180-860).
+  const wheat = [hex('#d8b850'), hex('#b8962e')], grass = hex('#9a8a34'), dirt = hex('#7a5430');
+  const cell = 10;
+  for (let cy = horizon; cy < H; cy += cell) for (let cx = 0; cx < W; cx += cell) {
+    // Bare in the middle, ragged at the edges, a few stalks left standing.
+    const bare = rnd() < 1.25 - Math.abs(cx + cell / 2 - 520) / 300;
+    const c = bare ? mix(dirt, hex('#5e3e22'), rnd() * 0.5) : cy < horizon + cell ? grass : mix(wheat[(cx / cell) % 2], grass, rnd() * 0.3);
+    for (let y = cy; y < cy + cell; y++) for (let x = cx; x < cx + cell; x++) put(x, y, c);
+  }
+  // The swarm: frames of the buzz side by side, a smaller one further off, and stragglers.
+  const g = models.locust_swarm.geo.geometry, tex = models.locust_swarm.texture;
+  const buzz = models.locust_swarm.animations.animations[`animation.${NS}.locust_swarm.buzz`];
+  const paste = (buf, ox, oy) => {
+    const img = PNG.sync.read(buf);
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
+      const s = (y * img.width + x) * 4;
+      if (img.data[s + 3] > 10) put(ox + x, oy + y, [img.data[s], img.data[s + 1], img.data[s + 2]]);
+    }
+  };
+  paste(render(g, tex, { yaw: 70, pitch: 12, size: 260, anim: buzz, time: 4.4 }), 860, 40);
+  for (const [k, ox] of [[0, 120], [1, 360], [2, 600]]) paste(render(g, tex, { yaw: 30 + k * 40, pitch: 18, size: 480, anim: buzz, time: k * 1.7 }), ox, -10);
+  for (let k = 0; k < 900; k++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+    const x = Math.round(560 + Math.cos(a) * r * 520), y = Math.round(200 + Math.sin(a) * r * 130);
+    const c = rnd() > 0.5 ? hex('#4e4a1e') : hex('#8a7a3e');
+    put(x, y, c); put(x + 1, y, c);
+  }
+  return PNG.sync.write(out);
+}
 for (const item of items) await writeFile(join(OUT, 'img', 'items', `${item.id}.png`), upscale(item.icon, 4));
 await copyFile(join(RP, 'pack_icon.png'), join(OUT, 'img', 'icon.png'));
 await copyFile(join(RP, 'pack_icon.png'), join(OUT, 'favicon.png'));
@@ -105,6 +167,12 @@ function page(lang) {
   const gameHtml = GAME.map(beingCard).join('');
   const predatorHtml = PREDATORS.map(beingCard).join('');
   const wildHtml = WILD.map(beingCard).join('');
+  // The swarm's numbers, straight from src/swarm.mjs; {cmd} is set as code.
+  const swarmNumbers = {
+    every: SWARM.every, chance: SWARM.chance, cooldown: SWARM.cooldown, life: SWARM.life, radius: SWARM.radius,
+    hunger: SWARM.hunger, minutes: Math.round((SWARM.every * SWARM.chance) / 60),
+  };
+  const fill = (text) => esc(text).replace(/\{(\w+)\}/g, (_, k) => (k === 'cmd' ? `<code>/scriptevent ${NS}:swarm</code>` : String(swarmNumbers[k])));
 
   const shipHtml = SHIPS.map((sh) => `
       <article class="card">
@@ -207,6 +275,9 @@ h3.edition { margin: 18px 0 10px; font: 700 1.15rem/1.2 system-ui, -apple-system
 .card-body { padding: 14px 16px 16px; }
 .card h3 { margin: 0; font: 700 1.3rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .card p { margin: 0 0 10px; }
+.banner { margin: 0 0 20px; }
+.banner img { display: block; width: 100%; height: auto; border-radius: 14px; image-rendering: pixelated; }
+#locusts code { background: var(--chip); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
 .feature h3 { margin: 0 0 6px; font: 700 1.1rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -301,7 +372,15 @@ ${t.upgradeSteps.map((step) => `      <li>${step}</li>`).join('\n')}
     <p class="lede">${esc(t.wildLede)}</p>
     <div class="grid">${wildHtml}
     </div>
-    <p><img src="${up}img/locust_swarm.png" alt="${esc(names.locust_swarm)}" loading="lazy" width="400" height="400"></p>
+  </section>
+
+  <section id="locusts">
+    <h2>${esc(names.locust_swarm)} <span class="kind hostile">${esc(t.locusts.badge)}</span></h2>
+    <p class="lede">${esc(t.locusts.lede)}</p>
+    <figure class="banner"><img src="${up}img/locust_swarm.png" alt="${esc(t.locusts.alt)}" loading="lazy" width="1200" height="440"></figure>
+    <div class="features">
+${t.locusts.facts.map(([title, text]) => `      <div class="feature"><h3>${esc(title)}</h3><p>${fill(text)}</p></div>`).join('\n')}
+    </div>
   </section>
 
   <section id="ships">

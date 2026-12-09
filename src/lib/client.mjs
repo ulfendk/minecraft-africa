@@ -13,6 +13,8 @@ function moveController(names, runSpeed) {
     { name: 'sleeping', anim: 'sleep', cond: 'query.is_sleeping' },
     { name: 'sitting', anim: 'sit', cond: 'query.is_sitting' },
     { name: 'eating', anim: 'eat', cond: 'query.is_grazing' },
+    // A thief with loot (the `laden` property, set by its laden/unladen events).
+    { name: 'carrying', anim: 'carry', cond: `query.property('${NS}:laden')` },
     { name: 'running', anim: 'run', cond: `query.ground_speed > ${runSpeed}` },
     { name: 'walking', anim: 'walk', cond: 'query.ground_speed > 0.4' },
   ].filter((s) => has(s.anim));

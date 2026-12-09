@@ -41,7 +41,7 @@ A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the 
 ### Tricksters and small wonders
 | Being | Kind | What it does |
 | --- | --- | --- |
-| Olive Baboon | Neutral | Loud troops. Opens doors, snatches what you hold, raids chests and barrels, picks up what lies about, then runs off screaming. Hit it and it drops the loot, and the troop turns on you. |
+| Olive Baboon | Neutral | Loud troops. Opens doors, rears up to snatch what you hold, rummages head-first in chests and barrels, picks up what lies about, then gallops off on three legs with the loot clutched to its chest while the troop screams. Hit it and it drops the loot, and the troop turns on you. |
 | Chameleon | Peaceful | Slow, swivel-eyed, with a tongue that shoots out. Turns green on grass and leaves, brown on wood and earth, sandy on sand. |
 | Locust Swarm | Rare plague | Now and then by day in the savanna, desert or badlands. Drifts after you, eating crops, grass and leaves, and makes you hungry. Hit it or burn it to scatter it, or wait for it to pass. |
 

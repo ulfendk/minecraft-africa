@@ -1,6 +1,6 @@
 // The tricksters and small wonders: the baboon troop and the chameleon. Bodies after Safari
 // Animals (github.com/ulfendk/minecraft-safari-animals).
-import { quadruped } from '../lib/anim.mjs';
+import { quadruped, thiefAnims } from '../lib/anim.mjs';
 import { all, bone, face, legs4 } from '../lib/parts.mjs';
 import { fur, mottle, region, stripes } from '../lib/texture.mjs';
 
@@ -73,7 +73,9 @@ export const baboon = {
     seat: { base: '#c98a8a', layers: [mottle(0.1)] },
     brow: '#3a2c26',
   },
-  anims: quadruped(baboonModel, { tail: ['tail', 'tail2'], ears: [], swing: 30, walkLength: 0.8, runLength: 0.4 }),
+  // It shows off its thieving: a snatch, a rummage in the chest, the troop's screech, and a
+  // three-legged gallop with the loot clutched to its chest.
+  anims: { ...quadruped(baboonModel, { tail: ['tail', 'tail2'], ears: [], swing: 30, walkLength: 0.8, runLength: 0.4 }), ...thiefAnims({ tails: ['tail'] }) },
 };
 
 // ---------------------------------------------------------------- chameleon

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - 2026-12-09
+- **Baboons act out their thieving**:
+  - **Snatch:** it rears up and swipes what you hold with a bark. It does the same when it grabs something off the ground.
+  - **Chest raid:** it digs head-first into the chest with both hands.
+  - **Getaway:** it gallops off on three legs with the loot clutched to its chest and its tail held high.
+  - **Screech:** the rest of the troop sits back and screams with jaws wide open. The thief screams too when it finally throws the loot down.
+- **The locust swarm on the website** has its own section: a banner of the swarm over an eaten-bare field, and cards on where and when it comes, how rare it is, what it eats, what it does to you, how to be rid of it, and how to call one up. The numbers come straight from the add-on.
+
 ## [0.4.0] - 2026-12-08
 - **Baboons**, the tricksters, in loud troops on the savanna:
   - They open doors and come in.

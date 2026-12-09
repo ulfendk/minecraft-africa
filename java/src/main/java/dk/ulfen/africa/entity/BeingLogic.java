@@ -231,7 +231,7 @@ public final class BeingLogic {
 		if ("rally".equals(s().power())) rally(level);
 		if (s().thief() != null) {
 			Trickster.dropLoot(level, this.mob);
-			Trickster.uproar(level, this.mob);
+			Trickster.uproar(level, this.mob, false);
 		}
 	}
 
@@ -345,6 +345,8 @@ public final class BeingLogic {
 		if (this.being.isResting() && s.hasAnimation("sleep")) return "sleep";
 		if (this.mob instanceof TamableAnimal t && t.isInSittingPose() && s.hasAnimation("sit")) return "sit";
 		if (this.eatTicks > 0 && s.hasAnimation("eat")) return "eat";
+		// A thief with loot gallops off clutching it (the main hand is synced to the client).
+		if (!this.mob.getMainHandItem().isEmpty() && s.thief() != null && s.hasAnimation("carry")) return "carry";
 		if (speed > 4 && s.hasAnimation("run")) return "run";
 		if (speed > 0.4 && s.hasAnimation("walk")) return "walk";
 		return "idle";
@@ -358,7 +360,7 @@ public final class BeingLogic {
 			return state.setAndContinue(RawAnimation.begin().thenLoop(animation(pickMove(s, speed))));
 		}));
 		AnimationController<?> action = new AnimationController<>("action", 2, state -> PlayState.STOP);
-		for (String extra : List.of("attack", "cast", "squawk", "block")) {
+		for (String extra : List.of("attack", "cast", "squawk", "block", "snatch", "rummage", "screech")) {
 			if (s.hasAnimation(extra)) action.triggerableAnim(extra, RawAnimation.begin().thenPlay(animation(extra)));
 		}
 		controllers.add(action);

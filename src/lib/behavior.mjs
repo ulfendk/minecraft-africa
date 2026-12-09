@@ -265,8 +265,8 @@ export function buildEntity(m) {
     Object.assign(groups, thiefGroups(m));
     events[group('go_raid')] = { add: { component_groups: [group('raider')] } };
     events[group('at_chest')] = { remove: { component_groups: [group('raider')] } };
-    events[group('laden')] = { remove: { component_groups: [group('raider')] }, add: { component_groups: [group('laden')] } };
-    events[group('unladen')] = { remove: { component_groups: [group('laden'), group('raider')] } };
+    events[group('laden')] = { remove: { component_groups: [group('raider')] }, add: { component_groups: [group('laden')] }, set_property: { [`${NS}:laden`]: true } };
+    events[group('unladen')] = { remove: { component_groups: [group('laden'), group('raider')] }, set_property: { [`${NS}:laden`]: false } };
   }
   // Skins (the chameleon's colours): variant 0 is the default texture, 1... the skins.
   const skins = Object.keys(m.skins ?? {}).length;
@@ -325,7 +325,11 @@ export function buildEntity(m) {
   return {
     format_version: '1.21.90',
     'minecraft:entity': {
-      description: { identifier: `${NS}:${m.id}`, spawn_category: hostile || wildHostile ? 'monster' : m.water ? 'water_creature' : 'creature', is_spawnable: true, is_summonable: true },
+      description: {
+        identifier: `${NS}:${m.id}`, spawn_category: hostile || wildHostile ? 'monster' : m.water ? 'water_creature' : 'creature', is_spawnable: true, is_summonable: true,
+        // A thief shows it has loot (the carry animation).
+        ...(m.thief ? { properties: { [`${NS}:laden`]: { type: 'bool', default: false, client_sync: true } } } : {}),
+      },
       ...(Object.keys(groups).length ? { component_groups: groups } : {}),
       components,
       ...(Object.keys(events).length ? { events } : {}),
