@@ -1,5 +1,5 @@
 import { BlockVolume, ItemStack, system, world } from '@minecraft/server';
-import { BEINGS, CHARIOT, FLAGS, ITEMS, PLACES, SHIPS, THORNY } from './data.js';
+import { BEINGS, CHARIOT, FLAGS, ITEMS, PLACES, SHIPS, SWARM, THORNY } from './data.js';
 import { initial, step } from './sea.js';
 import { sail, setupShips } from './ships.js';
 import { rally, setupCrew } from './crew.js';
@@ -9,6 +9,7 @@ import { pickGift, setupGods } from './gods.js';
 import { setupChariot } from './chariot.js';
 import { setupBlocks } from './blocks.js';
 import { againstThorns, callHerd, setupHerd } from './herd.js';
+import { bite, camouflageFor, dropLoot, raidChest, setupTricks, summonSwarm } from './tricks.js';
 import { LOG, NS, safely } from './util.js';
 
 setupShips();
@@ -19,6 +20,7 @@ setupGods();
 setupChariot();
 setupBlocks();
 setupHerd();
+setupTricks();
 
 // ---------------------------------------------------------------- self test
 
@@ -35,7 +37,7 @@ function selfTest() {
   const dim = world.getDimension('overworld');
   const at = { x: 0.5, y: -60, z: 20.5 };
   const spawned = {};
-  for (const type of [...Object.keys(BEINGS), ...Object.keys(SHIPS), ...FLAGS, `${NS}:${CHARIOT.id}`]) {
+  for (const type of [...Object.keys(BEINGS), ...Object.keys(SHIPS), ...FLAGS, `${NS}:${CHARIOT.id}`, `${NS}:${SWARM.id}`]) {
     const e = safely(() => dim.spawnEntity(type, at));
     if (!e?.isValid) problems.push(`could not spawn ${type}`);
     else spawned[type] = e;
@@ -120,8 +122,46 @@ function selfTest() {
     if (tamed && callHerd(player, 512) < 1) problems.push('the Herder\'s Staff called no cow');
   }
 
-  for (const e of Object.values(spawned)) safely(() => e.remove());
-  console.log(problems.length ? `${LOG} selftest FAIL: ${problems.join('; ')}` : `${LOG} selftest PASS (shields: ${shieldTest.mode})`);
+  // A baboon next to a chest of bread takes some and drops it again when hurt.
+  safely(() => dim.fillBlocks(new BlockVolume({ x: 70, y: -61, z: 0 }, { x: 74, y: -61, z: 4 }), 'minecraft:stone'));
+  safely(() => dim.setBlockType({ x: 72, y: -60, z: 2 }, 'minecraft:chest'));
+  const chest = safely(() => dim.getBlock({ x: 72, y: -60, z: 2 }).getComponent('minecraft:inventory').container);
+  safely(() => chest.setItem(0, new ItemStack('minecraft:bread', 20)));
+  const baboon = safely(() => dim.spawnEntity(`${NS}:baboon`, { x: 71.5, y: -60, z: 2.5 }));
+  if (!chest || !baboon) problems.push('no chest or baboon for the raid');
+  else {
+    const taken = safely(() => raidChest(baboon));
+    const left = safely(() => chest.getItem(0)?.amount);
+    if (taken?.typeId !== 'minecraft:bread' || taken.amount !== BEINGS[`${NS}:baboon`].thief.stack || left !== 20 - taken.amount) problems.push(`the baboon did not raid the chest (${taken?.typeId} x${taken?.amount}, ${left} left)`);
+    if (!safely(() => dropLoot(baboon))) problems.push('the baboon did not drop its loot');
+    if (safely(() => dropLoot(baboon))) problems.push('the baboon dropped its loot twice');
+    safely(() => baboon.remove());
+  }
+
+  // The chameleon goes sandy on sand, brown on wood, green on grass.
+  const cham = `${NS}:chameleon`;
+  if (camouflageFor(cham, 'minecraft:sand') !== 2 || camouflageFor(cham, 'minecraft:oak_log') !== 1 || camouflageFor(cham, 'minecraft:grass_block') !== 0) problems.push('the chameleon picks the wrong colours');
+  const c = spawned[cham];
+  safely(() => c?.triggerEvent(`${NS}:skin_2`));
+
+  // A locust swarm over a wheat field eats it.
+  safely(() => dim.setBlockType({ x: 8, y: -61, z: -8 }, 'minecraft:farmland'));
+  safely(() => dim.setBlockType({ x: 8, y: -60, z: -8 }, 'minecraft:wheat'));
+  let ate;
+  try { ate = bite(dim, { x: 8.5, y: -60, z: -7.5 }, 0); } catch (e) { problems.push(`bite threw ${e}`); }
+  if (ate !== 'minecraft:wheat' || dim.getBlock({ x: 8, y: -60, z: -8 })?.typeId !== 'minecraft:air') problems.push(`the swarm did not eat the wheat (${ate})`);
+  let swarm;
+  try { swarm = summonSwarm(dim, { x: 8, y: -60, z: -8 }, 6); } catch (e) { problems.push(`summon threw ${e}`); }
+  if (!swarm?.isValid) problems.push('no locust swarm came');
+  else safely(() => swarm.remove());
+
+  // Events take effect on the next tick: check the chameleon's colour then.
+  system.runTimeout(() => {
+    const v = safely(() => c?.getComponent('minecraft:variant')?.value);
+    if (c && v !== 2) problems.push(`the chameleon did not change colour (${v})`);
+    for (const e of Object.values(spawned)) safely(() => e.remove());
+    console.log(problems.length ? `${LOG} selftest FAIL: ${problems.join('; ')}` : `${LOG} selftest PASS (shields: ${shieldTest.mode})`);
+  }, 2);
 }
 
 /**

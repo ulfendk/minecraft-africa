@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0] - 2026-12-08
+- **Baboons**, the tricksters, in loud troops on the savanna:
+  - They open doors and come in.
+  - They snatch what you hold, raid your chests and barrels, and pick up whatever lies about.
+  - Then they run from you and drop the loot somewhere else a minute or two later.
+  - Hit one and it drops what it took, and the whole troop screams and turns on you.
+- **Chameleons**, just for fun. They take on the colour of what they stand on (green, brown or sandy), swivel their eyes and shoot out their tongues.
+- **Locust swarms**, a rare plague of the dry lands:
+  - Now and then by day in the savanna, the desert or the badlands, a buzzing cloud of locusts comes after you.
+  - It strips the crops, the grass and the leaves, and leaves you hungry.
+  - Hit it or set it alight to scatter it, or wait: it passes after a couple of minutes.
+  - It follows the mob griefing rule.
+
 ## [0.3.0] - 2026-12-07
 - **Animals rest and graze**, after Safari Animals:
   - They lie down to sleep in their resting hours, with legs folded and head turned aside. Most sleep by night. Lions, lionesses, leopards, hyenas and hippos hunt or graze by night and sleep by day. Crocodiles never sleep. A sleeping animal wakes when it is hurt, or when a stranger comes near, unless the stranger sneaks.

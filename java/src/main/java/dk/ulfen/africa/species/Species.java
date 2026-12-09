@@ -51,7 +51,15 @@ public record Species(
 	/** When it lies down to sleep: "night", "day" or "never". */
 	String sleeps,
 	/** Does it crop grass (with its eat animation)? */
-	boolean grazes
+	boolean grazes,
+	/** Opens doors (the baboons). */
+	boolean opensDoors,
+	/** Snatches, raids chests and picks things up (the baboons). */
+	@Nullable Thief thief,
+	/** Other textures, variant 1, 2...: textures/entity/<id>_<skin>.png (the chameleon). */
+	List<String> skins,
+	/** Which skin it takes on over which blocks (regular expressions on the block id). */
+	List<Camouflage> camouflage
 ) {
 	public boolean hostile() {
 		return kind.equals("hostile");
@@ -100,6 +108,11 @@ public record Species(
 	public record Traits(boolean noFall, boolean undead, boolean burnsInDaylight, boolean fireproof, boolean amphibious) {}
 
 	public record Sounds(String ambient, String hurt, String death, String step, float pitchMin, float pitchMax, int interval) {}
+
+	/** Reach to a player's hand and to a chest (blocks), seconds between tricks, seconds it holds loot, items taken from a chest. */
+	public record Thief(double reach, int chests, int every, List<Integer> hold, int stack) {}
+
+	public record Camouflage(int variant, String blocks) {}
 
 	public record Spawn(List<String> biomes, String placement, int weight, int min, int max) {}
 }

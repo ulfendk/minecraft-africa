@@ -128,6 +128,14 @@ public final class BeingLogic {
 		} else if (s.attack() > 0) {
 			goals.addGoal(3, new MeleeAttackGoal(this.mob, 1.25, true));
 		}
+		if (s.opensDoors() && this.mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav) {
+			nav.setCanOpenDoors(true);
+			goals.addGoal(6, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this.mob, false));
+		}
+		if (s.thief() != null) {
+			goals.addGoal(2, new Trickster.RunWithLootGoal(this.mob));
+			goals.addGoal(4, new Trickster.RaidChestGoal(this.mob));
+		}
 		if (!"never".equals(s.sleeps())) goals.addGoal(6, new SleepGoal(this.mob, this.being));
 		if (s.grazes()) goals.addGoal(7, new EatBlockGoal(this.mob));
 		goals.addGoal(8, new WaterAvoidingRandomStrollGoal(this.mob, 0.8));
@@ -221,6 +229,24 @@ public final class BeingLogic {
 	/** Called when hurt: the rally. */
 	public void onHurt(ServerLevel level) {
 		if ("rally".equals(s().power())) rally(level);
+		if (s().thief() != null) {
+			Trickster.dropLoot(level, this.mob);
+			Trickster.uproar(level, this.mob);
+		}
+	}
+
+	/** A thief's clocks (game ticks): when it drops its loot, and when it may try another trick. */
+	long lootUntil;
+	long nextTrick;
+	private java.util.regex.Pattern[] camouflage;
+
+	/** Which skin a chameleon takes on over `below` (-1: keep its colour). */
+	public int camouflageFor(net.minecraft.world.level.block.state.BlockState below) {
+		List<Species.Camouflage> c = s().camouflage();
+		if (this.camouflage == null) this.camouflage = c.stream().map(k -> java.util.regex.Pattern.compile(k.blocks())).toArray(java.util.regex.Pattern[]::new);
+		String id = BuiltInRegistries.BLOCK.getKey(below.getBlock()).toString();
+		for (int i = 0; i < c.size(); i++) if (this.camouflage[i].matcher(id).find()) return c.get(i).variant();
+		return -1;
 	}
 
 	private void tellNear(ServerLevel level, double radius, String key) {
@@ -279,6 +305,11 @@ public final class BeingLogic {
 		if (this.rallyCooldown > 0) this.rallyCooldown--;
 		if (this.powerCooldown > 0) this.powerCooldown--;
 		else if (this.mob.tickCount % 10 == 0 && "lookout".equals(s().power())) lookout(level);
+		if (this.mob.tickCount % 20 == 0 && s().thief() != null) Trickster.tick(level, this.mob, this);
+		if (this.mob.tickCount % 20 == 0 && !s().camouflage().isEmpty()) {
+			int v = camouflageFor(level.getBlockState(net.minecraft.core.BlockPos.containing(this.mob.getX(), this.mob.getY() - 0.2, this.mob.getZ())));
+			if (v >= 0 && v != this.being.skin()) this.being.setSkin(v);
+		}
 	}
 
 	public static SoundEvent sound(String id) {

@@ -8,13 +8,14 @@ import { PNG } from 'pngjs';
 
 import { CREATURES } from '../src/creatures/index.mjs';
 import { FLAGS, MACHINES, SHIPS } from '../src/vessels.mjs';
+import { SWARM, SWARM_THING } from '../src/swarm.mjs';
 import { HELMETS } from '../src/helmets.mjs';
 import { chariot } from '../src/chariot.mjs';
 import { BLOCKING } from '../src/shields.mjs';
 import { bedrockBlock, bedrockGeometries, blocks, TEXTURES, THORNS } from '../src/blocks.mjs';
 import { BAOBAB, baobabLayout, CAMP, campLayout, CHEST_TABLES, HUT, hutLayout, KIT, KIT_HUT, kitLayout, MANYATTA, manyattaLayout, RAID, WATERHOLE, waterholeLayout } from '../src/structures.mjs';
 import { animationFile } from '../src/lib/anim.mjs';
-import { BEDROCK_BIOMES, buildChariot, buildChestLoot, buildEntity, buildLoot, buildShip, buildSpawnRules, buildStanding } from '../src/lib/behavior.mjs';
+import { BEDROCK_BIOMES, buildChariot, buildChestLoot, buildEntity, buildLoot, buildShip, buildSpawnRules, buildStanding, buildSwarm } from '../src/lib/behavior.mjs';
 import { buildAnimationControllers, buildClientEntity, buildEntitySounds, buildMachineClient, buildRenderController } from '../src/lib/client.mjs';
 import { MIN_ENGINE, NS, PACK_NAME, SCRIPT_SERVER_VERSION } from '../src/lib/constants.mjs';
 import { packIcon } from '../src/lib/icon.mjs';
@@ -70,12 +71,14 @@ function manifests(version) {
 }
 
 /** Geometry, texture (and glow mask) and animation file for each being and thing. */
-export function buildModels(models = [...CREATURES, ...MACHINES, chariot]) {
+export function buildModels(models = [...CREATURES, ...MACHINES, chariot, SWARM_THING]) {
   return Object.fromEntries(models.map((m) => {
     const geo = buildGeometry(`geometry.${NS}.${m.id}`, m.model);
     return [m.id, {
       geo,
       texture: paintTexture(geo, m.materials),
+      // Other skins (the chameleon's colours): the same model painted with some materials swapped.
+      skins: Object.fromEntries(Object.entries(m.skins ?? {}).map(([name, mats]) => [name, paintTexture(geo, { ...m.materials, ...mats })])),
       glow: hasGlow(m.materials) ? glowMask(geo, m.materials) : null,
       animations: animationFile(m.id, m.anims),
     }];
@@ -122,11 +125,13 @@ function scriptData() {
     shoulder: !!m.shoulder,
     anims: Object.keys(m.anims),
     health: m.health,
+    thief: m.thief ?? null,
+    camouflage: m.camouflage ?? null,
   }]));
   const gear = Object.fromEntries(items.map((i) => [`${NS}:${i.id}`, { id: i.id, kind: i.kind }]));
   const ships = Object.fromEntries(SHIPS.map((s) => [`${NS}:${s.id}`, { id: s.id, sea: s.sea, seats: s.seats.length, health: s.health, width: s.size[0], reach: s.reach }]));
   return {
-    BEINGS: beings, GEAR: gear, SHIPS: ships, MEAD, APPLE, SWORDS, STAFF, THORNS, BLOCKING, RAID, KIT,
+    BEINGS: beings, GEAR: gear, SHIPS: ships, MEAD, APPLE, SWORDS, STAFF, THORNS, BLOCKING, RAID, KIT, SWARM,
     THORNY: blocks.filter((b) => b.kind === 'thorns').map((b) => `${NS}:${b.id}`),
     CHARIOT: { id: chariot.id },
     BIG: blocks.filter((b) => b.kind === 'big').map((b) => `${NS}:${b.id}`),
@@ -271,9 +276,10 @@ export async function build({ quiet = false } = {}) {
 
   const models = buildModels();
   const writeModel = async (id) => {
-    const { geo, texture, animations } = models[id];
+    const { geo, texture, animations, skins } = models[id];
     await write(join(RP, 'models', 'entity', `${id}.geo.json`), geo.geometry);
     await write(join(RP, 'textures', 'entity', NS, `${id}.png`), texture);
+    for (const [name, png] of Object.entries(skins)) await write(join(RP, 'textures', 'entity', NS, `${id}_${name}.png`), png);
     await write(join(RP, 'animations', `${id}.animation.json`), animations);
   };
   const dropsItself = (id) => write(join(BP, 'loot_tables', 'entities', `${NS}_${id}.json`), buildLoot([{ item: `${NS}:${id}`, min: 1, max: 1, chance: 1 }]));
@@ -313,7 +319,13 @@ export async function build({ quiet = false } = {}) {
   }
   await write(join(BP, 'loot_tables', 'empty.json'), { pools: [] });
 
-  await write(join(RP, 'render_controllers', 'being.render_controllers.json'), buildRenderController());
+  // The locust swarm.
+  await write(join(BP, 'entities', `${SWARM_THING.id}.json`), buildSwarm(SWARM_THING));
+  await writeModel(SWARM_THING.id);
+  await write(join(RP, 'entity', `${SWARM_THING.id}.entity.json`), buildMachineClient(SWARM_THING.id, SWARM_THING.anims, ['buzz'], { scale: SWARM_THING.scale }));
+  sounds[`${NS}:${SWARM_THING.id}`] = { volume: 1.0, pitch: [0.6, 0.7], events: { hurt: 'mob.bee.hurt', death: 'mob.bee.death' } };
+
+  await write(join(RP, 'render_controllers', 'being.render_controllers.json'), buildRenderController(CREATURES));
   await write(join(RP, 'sounds.json'), { entity_sounds: { entities: sounds } });
 
   // Items
@@ -348,7 +360,7 @@ export async function build({ quiet = false } = {}) {
   // Language
   const langs = {};
   for (const locale of LOCALES) {
-    const entries = langEntries(locale, { creatures: CREATURES, items, blocks, things: [...MACHINES, chariot], version: pkg.version });
+    const entries = langEntries(locale, { creatures: CREATURES, items, blocks, things: [...MACHINES, chariot, SWARM_THING], version: pkg.version });
     langs[locale] = entries;
     const text = entries.map(([k, v]) => `${k}=${v}`).join('\n') + '\n';
     for (const pack of [BP, RP]) await write(join(pack, 'texts', `${locale}.lang`), text);

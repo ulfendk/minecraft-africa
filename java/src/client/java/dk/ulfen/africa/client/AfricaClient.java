@@ -9,11 +9,16 @@ import net.minecraft.world.entity.EntityType;
 
 public class AfricaClient implements ClientModInitializer {
 	@Override
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	public void onInitializeClient() {
-		AfricaRegistry.TYPES.forEach((id, type) -> geo(type, id, SpeciesRegistry.get(id).glow(), SpeciesRegistry.get(id).scale(), 0.4F * SpeciesRegistry.get(id).scale()));
+		AfricaRegistry.TYPES.forEach((id, type) -> {
+			var s = SpeciesRegistry.get(id);
+			EntityRenderers.register((EntityType) type, (EntityRendererProvider) ctx -> new BeingRenderer(ctx, id, s.glow(), s.scale(), 0.4F * s.scale(), s.skins()));
+		});
 		AfricaRegistry.SHIPS.forEach((id, type) -> geo(type, id, false, SpeciesRegistry.ship(id).scale(), SpeciesRegistry.ship(id).width() * 0.5F));
 		AfricaRegistry.FLAGS.forEach((id, type) -> geo(type, id, false, 1, 0.2F));
 		geo(AfricaRegistry.CHARIOT, SpeciesRegistry.rules().chariot().id(), false, 1, 0.8F);
+		geo(AfricaRegistry.SWARM, SpeciesRegistry.rules().swarm().id(), false, SpeciesRegistry.rules().swarm().scale(), 0);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

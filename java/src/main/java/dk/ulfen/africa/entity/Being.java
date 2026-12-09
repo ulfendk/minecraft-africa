@@ -22,4 +22,12 @@ public interface Being extends GeoEntity {
 
 	default void setResting(boolean resting) {
 	}
+
+	/** Which texture it wears: 0 the default, 1... its skins (the chameleon's colours). */
+	default int skin() {
+		return 0;
+	}
+
+	default void setSkin(int skin) {
+	}
 }

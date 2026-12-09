@@ -11,5 +11,6 @@ public class Africa implements ModInitializer {
 		SpeciesRegistry.load();
 		AfricaRegistry.register();
 		Raids.register();
+		Swarms.register();
 	}
 }

@@ -3,11 +3,13 @@ import { elder, poacher, warrior } from './people.mjs';
 import { ankole, goat, grey } from './cattle.mjs';
 import { buffalo, elephant, giraffe, hippo, rhino, wildebeest, zebra } from './game.mjs';
 import { cheetah, crocodile, hyena, leopard, lion, lioness } from './predators.mjs';
+import { baboon, chameleon } from './wild.mjs';
 
 export const CREATURES = [
   warrior, elder, poacher,
   ankole, goat, grey,
   elephant, buffalo, rhino, hippo, giraffe, zebra, wildebeest,
+  baboon, chameleon,
   lion, lioness, leopard, cheetah, hyena, crocodile,
 ];
 

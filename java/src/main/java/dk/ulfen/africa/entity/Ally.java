@@ -50,6 +50,7 @@ public class Ally extends TamableAnimal implements Being {
 	private @Nullable Species species;
 	private @Nullable BeingLogic logic;
 	private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(Ally.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(Ally.class, EntityDataSerializers.INT);
 
 	public Ally(EntityType<? extends Ally> type, Level level) {
 		super(type, level);
@@ -228,6 +229,17 @@ public class Ally extends TamableAnimal implements Being {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(RESTING, false);
+		builder.define(SKIN, 0);
+	}
+
+	@Override
+	public int skin() {
+		return this.entityData.get(SKIN);
+	}
+
+	@Override
+	public void setSkin(int skin) {
+		this.entityData.set(SKIN, skin);
 	}
 
 	@Override

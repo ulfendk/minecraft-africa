@@ -153,3 +153,22 @@ test('the waterhole holds water; the baobab has a trunk of bark', () => {
   const b = baobabLayout();
   assert.equal(b.at(7, BAOBAB.skirt + 4, 7), 'bark');
 });
+
+test('the tricksters, the chameleon and the swarm have sane numbers', async () => {
+  const { SWARM, SWARM_THING } = await import('../src/swarm.mjs');
+  const baboon = CREATURES.find((m) => m.id === 'baboon');
+  assert.ok(baboon.opensDoors, 'the baboon opens doors');
+  const t = baboon.thief;
+  assert.ok(t.reach > 1 && t.reach < 5 && t.chests >= 4 && t.every > 0 && t.stack >= 1 && t.stack <= 64);
+  assert.ok(t.hold[0] > 0 && t.hold[1] >= t.hold[0], 'the baboon holds its loot a while');
+  const cham = CREATURES.find((m) => m.id === 'chameleon');
+  const skins = Object.keys(cham.skins).length;
+  for (const c of cham.camouflage) {
+    assert.ok(c.variant >= 0 && c.variant <= skins, `camouflage variant ${c.variant} has a skin`);
+    assert.doesNotThrow(() => new RegExp(c.blocks));
+  }
+  assert.ok(new RegExp(cham.camouflage.find((c) => c.variant === 2).blocks).test('minecraft:sand'));
+  assert.ok(SWARM.chance >= 50, 'swarms are rare');
+  assert.ok(SWARM.life > 30 && SWARM.speed > 0 && SWARM.height >= 2 && SWARM.radius >= 1);
+  assert.ok(SWARM_THING.model.bones.every((b) => (b.cubes ?? []).every((c) => c.size.every(Number.isInteger))), 'locust cubes are whole pixels');
+});

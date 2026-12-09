@@ -58,11 +58,11 @@ export function buildClientEntity(m) {
       description: {
         identifier: `${NS}:${m.id}`,
         materials: { default: 'entity_emissive_alpha' },
-        textures: { default: `textures/entity/${NS}/${m.id}` },
+        textures: { default: `textures/entity/${NS}/${m.id}`, ...Object.fromEntries(Object.keys(m.skins ?? {}).map((name) => [name, `textures/entity/${NS}/${m.id}_${name}`])) },
         geometry: { default: `geometry.${NS}.${m.id}` },
         animations,
         scripts: { animate: ['move_controller', ...(m.anims.attack ? ['attack_controller'] : []), m.anims.sleep ? { look_at_target: '!query.is_sleeping' } : 'look_at_target'], ...(m.scale && m.scale !== 1 ? { scale: String(m.scale) } : {}) },
-        render_controllers: [`controller.render.${NS}.being`],
+        render_controllers: [m.skins ? `controller.render.${NS}.${m.id}` : `controller.render.${NS}.being`],
         spawn_egg: { base_color: m.egg[0], overlay_color: m.egg[1] },
         enable_attachables: false,
       },
@@ -70,11 +70,18 @@ export function buildClientEntity(m) {
   };
 }
 
-/** One render controller shared by every being and machine. */
-export function buildRenderController() {
+/** One render controller shared by every being and machine; one more for each being with skins (by query.variant). */
+export function buildRenderController(creatures = []) {
+  const skinned = Object.fromEntries(creatures.filter((m) => m.skins).map((m) => [`controller.render.${NS}.${m.id}`, {
+    arrays: { textures: { 'Array.skins': ['Texture.default', ...Object.keys(m.skins).map((name) => `Texture.${name}`)] } },
+    geometry: 'Geometry.default',
+    materials: [{ '*': 'Material.default' }],
+    textures: ['Array.skins[query.variant]'],
+  }]));
   return {
     format_version: '1.8.0',
     render_controllers: {
+      ...skinned,
       [`controller.render.${NS}.being`]: {
         geometry: 'Geometry.default',
         materials: [{ '*': 'Material.default' }],

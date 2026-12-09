@@ -1,6 +1,6 @@
 # Africa
 
-A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions and lionesses, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. The animals graze, and lie down to sleep in their resting hours: the night hunters by day. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
+A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the African savanna. Find Maasai villages (manyattas) of round thatched huts inside a thorn boma, with the cattle kraal in the middle. Tame and milk long-horned Ankole cattle and goats, call your herd with a Herder's Staff, and hire Maasai warriors with beads. Elephants, Cape buffalo, rhinos, hippos, giraffes, zebras and wildebeest roam the grass. Lions and lionesses, leopards, cheetahs, hyenas and Nile crocodiles hunt them, and your herd too. The animals graze, and lie down to sleep in their resting hours: the night hunters by day. Troops of baboons let themselves into your huts and make off with what they find, chameleons change colour, and now and then a locust swarm strips the land. Poachers come for the elephants and the rhinos. You also get Maasai spears, simis and rungus, painted oval shields, the lion-mane headdress, dugout canoes, dhows and an ox cart.
 
 **[Download and info](https://ulfendk.github.io/minecraft-africa/)** · [Dansk](https://ulfendk.github.io/minecraft-africa/da/)
 
@@ -37,6 +37,13 @@ A Minecraft **Bedrock Edition** add-on and **Java Edition** (Fabric) mod of the 
 | Cheetah | Neutral | The fastest. Hunts goats, zebras and wildebeest. |
 | Spotted Hyena | Hostile | Hunts in packs at night. |
 | Nile Crocodile | Hostile | Lies in the rivers, breathes under water, takes what comes to drink. |
+
+### Tricksters and small wonders
+| Being | Kind | What it does |
+| --- | --- | --- |
+| Olive Baboon | Neutral | Loud troops. Opens doors, snatches what you hold, raids chests and barrels, picks up what lies about, then runs off screaming. Hit it and it drops the loot, and the troop turns on you. |
+| Chameleon | Peaceful | Slow, swivel-eyed, with a tongue that shoots out. Turns green on grass and leaves, brown on wood and earth, sandy on sand. |
+| Locust Swarm | Rare plague | Now and then by day in the savanna, desert or badlands. Drifts after you, eating crops, grass and leaves, and makes you hungry. Hit it or burn it to scatter it, or wait for it to pass. |
 
 ### Places
 | Place | What it is |
@@ -92,7 +99,7 @@ npm run test:server  # loads the packs in a Bedrock Dedicated Server and runs th
 
 cd java                       # Java edition (needs JDK 25; run `npm run build` first)
 ./gradlew build               # the Fabric mod jar in java/build/libs
-./gradlew runGameTest         # server-side game tests: beings, water model, boats, shields, hiring and herding, predators and thorns, the Elder, the kit, raids, the baobab, resting, the places
+./gradlew runGameTest         # server-side game tests: beings, water model, boats, shields, hiring and herding, predators and thorns, the Elder, the kit, raids, the baobab, resting, the baboons' tricks, the chameleon, the locusts, the places
 ./gradlew runClientGameTest   # starts a client and screenshots everyone, the boats and a village
 ./gradlew runClient           # play it
 ```
@@ -109,14 +116,16 @@ On Bedrock, the Script API in `src/packs/behavior_pack/scripts/` handles:
 - `crew.js`: the rally, the parrot and the markers
 - `herd.js`: the Herder's Staff and the thorn hedge
 - `raids.js`: the raids and the Hut Kit
+- `tricks.js`: the baboons' thieving, the chameleon's colours and the locust swarms
 - `gods.js`: the Elder's trading, the marula fruit and the Baobab Seed
 - `chariot.js`: the ox cart
 
-On Java, the same rules live in `ShipEntity`, `BeingLogic` (including prey), `Ally` (hiring, taming, milking, trading), `Hostile`, `ShoulderBird`, `Chariot`, `ThornHedgeBlock`, `Raids`, `KitItem`, `HerdersStaffItem` and `BaobabSeedItem`.
+On Java, the same rules live in `ShipEntity`, `BeingLogic` (including prey), `Ally` (hiring, taming, milking, trading), `Hostile`, `ShoulderBird`, `Chariot`, `ThornHedgeBlock`, `Raids`, `Trickster`, `LocustSwarm`, `Swarms`, `KitItem`, `HerdersStaffItem` and `BaobabSeedItem`.
 
 | Path | What it is |
 | --- | --- |
-| `src/creatures/` | The nineteen beings: people, herd, big game and predators. The animals' bodies follow [Safari Animals](https://github.com/ulfendk/minecraft-safari-animals) (`src/lib/bodies.mjs`) |
+| `src/creatures/` | The twenty-one beings: people, herd, big game, tricksters and predators. The animals' bodies follow [Safari Animals](https://github.com/ulfendk/minecraft-safari-animals) (`src/lib/bodies.mjs`) |
+| `src/swarm.mjs` | The locust swarm: its model and when it comes |
 | `src/chariot.mjs` | The ox cart |
 | `src/vessels.mjs` | The dugout canoe and the dhow |
 | `src/shields.mjs`, `src/helmets.mjs` | Shield designs and blocking numbers; the headwear |

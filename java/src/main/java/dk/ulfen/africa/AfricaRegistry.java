@@ -93,6 +93,7 @@ public final class AfricaRegistry {
 	public static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 	public static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
 	public static EntityType<Chariot> CHARIOT;
+	public static EntityType<dk.ulfen.africa.entity.LocustSwarm> SWARM;
 
 	private AfricaRegistry() {}
 
@@ -135,6 +136,10 @@ public final class AfricaRegistry {
 		Rules.Chariot c = rules.chariot();
 		CHARIOT = entity(c.id(), EntityType.Builder.of(Chariot::new, MobCategory.MISC).sized(c.width(), c.height()).clientTrackingRange(10));
 		FabricDefaultAttributeRegistry.register(CHARIOT, Chariot.createAttributes());
+
+		Rules.Swarm sw = rules.swarm();
+		SWARM = entity(sw.id(), EntityType.Builder.of(dk.ulfen.africa.entity.LocustSwarm::new, MobCategory.MISC).sized(sw.width(), sw.height2()).clientTrackingRange(10).updateInterval(1));
+		FabricDefaultAttributeRegistry.register(SWARM, dk.ulfen.africa.entity.LocustSwarm.createAttributes(sw.health()));
 
 		registerBlocks();
 		registerItems();

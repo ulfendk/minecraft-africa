@@ -54,7 +54,9 @@ function movement(m) {
   return {
     'minecraft:movement.basic': {},
     'minecraft:jump.static': {},
-    'minecraft:navigation.walk': { can_path_over_water: true, avoid_water: true, avoid_damage_blocks: true, can_open_doors: m.kind === 'hostile' },
+    'minecraft:navigation.walk': { can_path_over_water: true, avoid_water: true, avoid_damage_blocks: true, can_open_doors: m.kind === 'hostile' || !!m.opensDoors },
+    // The baboons let themselves in.
+    ...(m.opensDoors ? { 'minecraft:annotation.open_door': {}, 'minecraft:behavior.open_door': { priority: 6, close_door_after: false } } : {}),
     'minecraft:behavior.float': { priority: 0 },
     'minecraft:behavior.random_stroll': { priority: 8, speed_multiplier: 0.8 },
   };
@@ -196,6 +198,29 @@ function rest(m) {
   return c;
 }
 
+/**
+ * A thief (the baboon). scripts/tricks.js does the stealing; here are the legs for it:
+ * `raider` (added by the script when it fancies a chest) walks it to the nearest chest or
+ * barrel and fires `at_chest` there; `laden` (while it carries loot) runs from players.
+ */
+function thiefGroups(m) {
+  return {
+    [group('raider')]: {
+      'minecraft:behavior.move_to_block': {
+        priority: 4, search_range: m.thief.chests, search_height: 4, tick_interval: 1, goal_radius: 1.5, speed_multiplier: 1.2, start_chance: 1,
+        target_blocks: ['minecraft:chest', 'minecraft:barrel', 'minecraft:trapped_chest'],
+        on_reach: [{ event: group('at_chest'), target: 'self' }],
+      },
+    },
+    [group('laden')]: {
+      'minecraft:behavior.avoid_mob_type': {
+        priority: 2,
+        entity_types: [{ filters: fam('player'), max_dist: 10, walk_speed_multiplier: 1.2, sprint_speed_multiplier: 1.5 }],
+      },
+    },
+  };
+}
+
 /** Milk it like a cow: use it with an empty bucket. */
 function milking() {
   return {
@@ -236,6 +261,22 @@ export function buildEntity(m) {
   groups[group('stay')] = { 'minecraft:persistent': {} };
   events[group('stay')] = { add: { component_groups: [group('stay')] } };
   if (m.anims.eat) events[group('on_eat')] = {};
+  if (m.thief) {
+    Object.assign(groups, thiefGroups(m));
+    events[group('go_raid')] = { add: { component_groups: [group('raider')] } };
+    events[group('at_chest')] = { remove: { component_groups: [group('raider')] } };
+    events[group('laden')] = { remove: { component_groups: [group('raider')] }, add: { component_groups: [group('laden')] } };
+    events[group('unladen')] = { remove: { component_groups: [group('laden'), group('raider')] } };
+  }
+  // Skins (the chameleon's colours): variant 0 is the default texture, 1... the skins.
+  const skins = Object.keys(m.skins ?? {}).length;
+  for (let i = 0; i <= skins && skins; i++) {
+    groups[group(`skin_${i}`)] = { 'minecraft:variant': { value: i } };
+    events[group(`skin_${i}`)] = {
+      remove: { component_groups: [...Array(skins + 1).keys()].filter((j) => j !== i).map((j) => group(`skin_${j}`)) },
+      add: { component_groups: [group(`skin_${i}`)] },
+    };
+  }
   if (spawned.length) events['minecraft:entity_spawned'] = { add: { component_groups: spawned } };
 
   const components = {
@@ -265,6 +306,8 @@ export function buildEntity(m) {
     ...(t.fireproof ? { 'minecraft:fire_immune': {} } : {}),
     ...(m.mount ? mount(m) : {}),
     ...(m.milk ? milking() : {}),
+    // What a thief carries off (scripts/tricks.js); it drops it when killed.
+    ...(m.thief ? { 'minecraft:inventory': { container_type: 'inventory', inventory_size: 1 } } : {}),
     ...rest(m),
     ...(m.flees ? {
       'minecraft:behavior.avoid_mob_type': {
@@ -471,6 +514,32 @@ export function buildChariot(c) {
         'minecraft:loot': { table: `loot_tables/entities/${NS}_${c.id}.json` },
         'minecraft:nameable': {},
         'minecraft:persistent': {},
+      },
+    },
+  };
+}
+
+/**
+ * The locust swarm: no gravity, no collision with blocks, no AI of its own;
+ * scripts/tricks.js flies it, eats with it and ends it. Only players' blows, fire and
+ * explosions scatter it.
+ */
+export function buildSwarm(s) {
+  const yes = (cause) => ({ cause, deals_damage: 'yes' });
+  return {
+    format_version: '1.21.90',
+    'minecraft:entity': {
+      description: { identifier: `${NS}:${s.id}`, is_spawnable: false, is_summonable: true },
+      components: {
+        'minecraft:type_family': { family: [s.id, NS, 'inanimate'] },
+        'minecraft:collision_box': { width: s.size[0], height: s.size[1] },
+        'minecraft:health': { value: s.health, max: s.health },
+        'minecraft:physics': { has_gravity: false, has_collision: false },
+        'minecraft:pushable': { is_pushable: false, is_pushable_by_piston: false },
+        'minecraft:knockback_resistance': { value: 1 },
+        'minecraft:breathable': { breathes_water: true, total_supply: 15, suffocate_time: 0 },
+        'minecraft:loot': { table: 'loot_tables/empty.json' },
+        ...onlyPlayers([yes('fire'), yes('fire_tick'), yes('lava'), yes('entity_explosion'), yes('block_explosion')]),
       },
     },
   };

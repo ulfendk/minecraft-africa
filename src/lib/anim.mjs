@@ -484,3 +484,24 @@ export function cannonAnims() {
     })),
   };
 }
+
+// ---------------------------------------------------------------- the locust swarm
+
+/** A full turn about y over `length` seconds, in quarter steps (so it never spins back). */
+const spin = (length, dir = 1) => Object.fromEntries([0, 1, 2, 3, 4].map((k) => [r((k / 4) * length).toFixed(2), [0, dir * k * 90, 0]]));
+
+/** The swarm buzzing: the whole cloud turns slowly, each flock wheels and jitters on its own. */
+export function swarmAnims(flocks, length = 6) {
+  const n = 24;
+  return {
+    buzz: loop(length, bones(
+      { cloud: { rotation: spin(length) } },
+      ...flocks.map((f, i) => ({
+        [f]: {
+          position: cycle(length, n, (p) => [3 * sin(p * 4, i * 0.25), 2 * sin(p * 8, i * 0.4), 3 * sin(p * 4, 0.25 + i * 0.25)]),
+          rotation: spin(length / 2 * (1 + (i % 2)), i % 2 ? -1 : 1),
+        },
+      })),
+    )),
+  };
+}

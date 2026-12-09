@@ -13,6 +13,7 @@ import { PEOPLE } from '../src/creatures/people.mjs';
 import { HERD } from '../src/creatures/cattle.mjs';
 import { GAME } from '../src/creatures/game.mjs';
 import { PREDATORS } from '../src/creatures/predators.mjs';
+import { WILD } from '../src/creatures/wild.mjs';
 import { buildHats } from './build.mjs';
 import { blocks, TEXTURES } from '../src/blocks.mjs';
 import { SHIELDS, shieldPicture } from '../src/shields.mjs';
@@ -66,6 +67,7 @@ await writeFile(join(OUT, 'img', 'blocks.png'), sheet(BUILDING.map((b) => upscal
 const lineupCell = 240;
 await writeFile(join(OUT, 'img', 'lineup.png'), sheet(creatures.map((m) => render(models[m.id].geo.geometry, models[m.id].texture, { yaw: 35, size: lineupCell, scale: fit(m.id, 4.2, 190), floor: true })), { cols: 5, cell: lineupCell, background: [168, 64, 42, 255] }));
 await writeFile(join(OUT, 'img', 'chariot.png'), render(models.ox_cart.geo.geometry, models.ox_cart.texture, { yaw: 140, pitch: 18, size: 400 }));
+await writeFile(join(OUT, 'img', 'locust_swarm.png'), render(models.locust_swarm.geo.geometry, models.locust_swarm.texture, { yaw: 30, pitch: 20, size: 400 }));
 for (const item of items) await writeFile(join(OUT, 'img', 'items', `${item.id}.png`), upscale(item.icon, 4));
 await copyFile(join(RP, 'pack_icon.png'), join(OUT, 'img', 'icon.png'));
 await copyFile(join(RP, 'pack_icon.png'), join(OUT, 'favicon.png'));
@@ -102,6 +104,7 @@ function page(lang) {
   const peopleHtml = [...PEOPLE, ...HERD].map(beingCard).join('');
   const gameHtml = GAME.map(beingCard).join('');
   const predatorHtml = PREDATORS.map(beingCard).join('');
+  const wildHtml = WILD.map(beingCard).join('');
 
   const shipHtml = SHIPS.map((sh) => `
       <article class="card">
@@ -291,6 +294,14 @@ ${t.upgradeSteps.map((step) => `      <li>${step}</li>`).join('\n')}
     <p class="lede">${esc(t.predatorsLede)}</p>
     <div class="grid">${predatorHtml}
     </div>
+  </section>
+
+  <section id="wild">
+    <h2>${esc(t.wildTitle)}</h2>
+    <p class="lede">${esc(t.wildLede)}</p>
+    <div class="grid">${wildHtml}
+    </div>
+    <p><img src="${up}img/locust_swarm.png" alt="${esc(names.locust_swarm)}" loading="lazy" width="400" height="400"></p>
   </section>
 
   <section id="ships">

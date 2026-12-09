@@ -21,6 +21,8 @@ import dk.ulfen.africa.entity.BeingLogic;
 import dk.ulfen.africa.entity.CaravanCamel;
 import dk.ulfen.africa.entity.Chariot;
 import dk.ulfen.africa.entity.Hostile;
+import dk.ulfen.africa.entity.LocustSwarm;
+import dk.ulfen.africa.entity.Trickster;
 import dk.ulfen.africa.entity.ShipEntity;
 import dk.ulfen.africa.entity.ShoulderBird;
 import dk.ulfen.africa.item.BaobabSeedItem;
@@ -258,6 +260,58 @@ public class AfricaGameTests {
 			sleeper.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0F);
 			helper.assertFalse(sleeper.isResting(), s.id() + " sleeps on when hurt");
 		});
+	}
+
+	/**
+	 * The baboon opens doors, snatches one of what you hold and drops it when hurt, and
+	 * takes a handful out of a chest beside it.
+	 */
+	@GameTest(maxTicks = 40)
+	public void baboonTricks(GameTestHelper helper) {
+		Ally baboon = spawn(helper, "baboon", 4, 4);
+		if (!baboon.getNavigation().getNodeEvaluator().canOpenDoors()) helper.fail("The baboon can't open doors");
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BREAD, 5));
+		ItemStack taken = Trickster.snatch(helper.getLevel(), baboon, player);
+		if (!taken.is(net.minecraft.world.item.Items.BREAD) || player.getMainHandItem().getCount() != 4 || !Trickster.hasLoot(baboon)) helper.fail("The baboon did not snatch the bread");
+		baboon.logic().onHurt(helper.getLevel());
+		if (Trickster.hasLoot(baboon)) helper.fail("The baboon kept its loot when hurt");
+		if (helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, baboon.getBoundingBox().inflate(2)).isEmpty()) helper.fail("The baboon dropped nothing");
+
+		helper.setBlock(5, 1, 4, net.minecraft.world.level.block.Blocks.CHEST);
+		var chest = helper.getBlockEntity(new BlockPos(5, 1, 4), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+		chest.setItem(0, new ItemStack(net.minecraft.world.item.Items.WHEAT, 20));
+		ItemStack raided = Trickster.raidChest(helper.getLevel(), baboon);
+		int stack = baboon.species().thief().stack();
+		if (raided.getCount() != stack || chest.getItem(0).getCount() != 20 - stack || !baboon.getMainHandItem().is(net.minecraft.world.item.Items.WHEAT)) helper.fail("The baboon did not raid the chest: " + raided + ", left " + chest.getItem(0));
+		helper.succeed();
+	}
+
+	/** The chameleon goes sandy on sand, brown on wood, green on grass - by itself, standing on sand. */
+	@GameTest(maxTicks = 100)
+	public void chameleonChangesColour(GameTestHelper helper) {
+		for (int x = 0; x < 9; x++) for (int z = 0; z < 9; z++) helper.setBlock(x, 0, z, net.minecraft.world.level.block.Blocks.SAND);
+		Ally c = spawn(helper, "chameleon", 4, 4);
+		if (c.logic().camouflageFor(net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()) != 2
+			|| c.logic().camouflageFor(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState()) != 1
+			|| c.logic().camouflageFor(net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()) != 0) helper.fail("The chameleon picks the wrong colours");
+		helper.succeedWhen(() -> helper.assertTrue(c.skin() == 2, "The chameleon on sand is skin " + c.skin()));
+	}
+
+	/** A locust swarm eats a wheat field, flies, and scatters only for players. */
+	@GameTest(maxTicks = 60)
+	public void locustsEat(GameTestHelper helper) {
+		helper.setBlock(2, 0, 2, net.minecraft.world.level.block.Blocks.FARMLAND);
+		helper.setBlock(2, 1, 2, net.minecraft.world.level.block.Blocks.WHEAT);
+		BlockPos wheat = helper.absolutePos(new BlockPos(2, 1, 2));
+		var ate = LocustSwarm.eatAt(helper.getLevel(), wheat);
+		if (ate != net.minecraft.world.level.block.Blocks.WHEAT || !helper.getLevel().getBlockState(wheat).isAir()) helper.fail("The swarm did not eat the wheat: " + ate);
+		LocustSwarm s = helper.spawn(AfricaRegistry.SWARM, new BlockPos(4, 4, 4));
+		var start = s.position();
+		s.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 100);
+		if (!s.isAlive()) helper.fail("A non-player killed the swarm");
+		helper.succeedWhen(() -> helper.assertTrue(s.position().distanceTo(start) > 0.5, "The swarm has not moved"));
 	}
 
 	/** The Elder rallies his warriors and trades for beads, then makes you wait. */

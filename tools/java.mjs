@@ -10,6 +10,7 @@ import { initial, step } from '../src/lib/sea.mjs';
 import { APPLE, MEAD, STAFF, SWORDS } from '../src/items.mjs';
 import { chariot } from '../src/chariot.mjs';
 import { FLAGS, SHIPS } from '../src/vessels.mjs';
+import { SWARM, SWARM_THING } from '../src/swarm.mjs';
 import { BLOCKING, shieldHalfWidth, shieldPicture } from '../src/shields.mjs';
 import { PNG } from 'pngjs';
 import { javaBlockFiles, TEXTURES, THORNS } from '../src/blocks.mjs';
@@ -131,6 +132,10 @@ const BEDROCK_TO_JAVA_SOUNDS = {
   'mob.spider.step': 'entity.spider.step',
   'mob.cat.meow': 'entity.cat.ambient',
   'mob.cat.hit': 'entity.cat.hurt',
+  'mob.frog.ambient': 'entity.frog.ambient',
+  'mob.frog.hurt': 'entity.frog.hurt',
+  'mob.frog.death': 'entity.frog.death',
+  'mob.frog.step': 'entity.frog.step',
 };
 
 const javaItem = (id) => (id.includes(':') ? id : `minecraft:${id}`);
@@ -193,6 +198,10 @@ function speciesRecord(m) {
     scale: m.scale ?? 1,
     sleeps: m.anims.sleep ? m.sleeps ?? 'night' : 'never',
     grazes: !!m.anims.eat,
+    opensDoors: !!m.opensDoors,
+    thief: m.thief ?? null,
+    skins: Object.keys(m.skins ?? {}),
+    camouflage: m.camouflage ?? [],
   };
 }
 
@@ -421,6 +430,7 @@ export async function buildJava({ creatures, models, items, blocks, hats, recipe
     await write(join(A, 'geckolib', 'models', 'entity', `${id}.geo.json`), geo.geometry);
     await write(join(A, 'geckolib', 'animations', 'entity', `${id}.animation.json`), animations);
     await write(join(A, 'textures', 'entity', `${id}.png`), texture);
+    for (const [name, png] of Object.entries(models[id].skins ?? {})) await write(join(A, 'textures', 'entity', `${id}_${name}.png`), png);
     if (glow) await write(join(A, 'textures', 'entity', `${id}_glowmask.png`), glow);
   };
   for (const [k, m] of creatures.entries()) {
@@ -429,6 +439,7 @@ export async function buildJava({ creatures, models, items, blocks, hats, recipe
     await itemModel(A, `${m.id}_spawn_egg`, 'minecraft:item/generated');
     await write(join(D, 'loot_table', 'entities', `${m.id}.json`), lootTable(m.loot));
   }
+  await writeGeo(SWARM_THING.id);
   for (const t of [...SHIPS, ...FLAGS, chariot]) {
     await writeGeo(t.id);
     await write(join(D, 'loot_table', 'entities', `${t.id}.json`), lootTable([{ item: `${NS}:${t.id}`, min: 1, max: 1, chance: 1 }]));
@@ -505,7 +516,7 @@ export async function buildJava({ creatures, models, items, blocks, hats, recipe
   await write(join(D, 'items.json'), items.map(itemRecord));
   await write(join(D, 'ships.json'), SHIPS.map(shipRecord));
   await write(join(D, 'rules.json'), {
-    mead: MEAD, apple: APPLE, swords: SWORDS, staff: STAFF, thorns: THORNS, blocking: BLOCKING, raid: RAID, kit: KIT,
+    mead: MEAD, apple: APPLE, swords: SWORDS, staff: STAFF, thorns: THORNS, blocking: BLOCKING, raid: RAID, kit: KIT, swarm: { ...SWARM, width: SWARM_THING.size[0], height2: SWARM_THING.size[1], scale: SWARM_THING.scale, health: SWARM_THING.health },
     chariot: { id: chariot.id, speed: chariot.speed, width: chariot.size[0], height: chariot.size[1], health: chariot.health, seats: chariot.seats },
     flags: FLAGS.map((f) => ({ id: f.id, width: f.size[0], height: f.size[1], health: f.health })),
     places: {
